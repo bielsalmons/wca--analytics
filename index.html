@@ -21,12 +21,17 @@
       box-sizing: border-box;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
-      padding: 32px 18px 64px;
+      padding: 28px 16px 64px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: radial-gradient(circle at top, #1b1608 0%, var(--bg) 48%);
       color: var(--text);
+      overflow-x: hidden;
     }
 
     .container {
@@ -36,12 +41,12 @@
 
     header {
       text-align: center;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
     h1 {
       margin: 0 0 8px;
-      font-size: 2rem;
+      font-size: clamp(1.5rem, 4.5vw, 2rem);
       letter-spacing: 0.04em;
       color: var(--gold-bright);
     }
@@ -57,7 +62,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
@@ -68,15 +73,9 @@
       align-items: end;
     }
 
-    @media (max-width: 720px) {
-      .controls-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--gold);
       margin-bottom: 6px;
       text-transform: uppercase;
@@ -85,12 +84,13 @@
 
     input, select {
       width: 100%;
-      padding: 11px 14px;
+      min-height: 44px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card-2);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 16px;
       outline: none;
     }
 
@@ -99,7 +99,8 @@
     }
 
     button {
-      padding: 11px 20px;
+      min-height: 44px;
+      padding: 10px 18px;
       border-radius: 10px;
       border: none;
       background: linear-gradient(135deg, var(--gold), var(--gold-bright));
@@ -108,6 +109,7 @@
       cursor: pointer;
       font-size: 0.95rem;
       white-space: nowrap;
+      touch-action: manipulation;
     }
 
     button:hover:not(:disabled) {
@@ -136,12 +138,13 @@
       margin-top: 12px;
       font-size: 0.9rem;
       color: var(--muted);
+      word-break: break-word;
     }
 
     .section-title {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
       gap: 8px;
       margin: 0 0 18px;
@@ -160,13 +163,17 @@
       color: var(--gold);
       background: rgba(212, 175, 55, 0.12);
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .empty-state {
       text-align: center;
-      padding: 54px 20px;
+      padding: 46px 18px;
       color: var(--muted);
       border: 1px dashed var(--border);
       border-radius: 14px;
@@ -177,13 +184,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    @media (max-width: 640px) {
-      .kpi-row {
-        grid-template-columns: 1fr;
-      }
+      margin-bottom: 16px;
     }
 
     .kpi {
@@ -191,20 +192,24 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 16px;
+      min-width: 0;
     }
 
     .kpi .k-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
     .kpi .k-value {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 700;
       color: var(--gold-bright);
       margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .toolbar {
@@ -212,35 +217,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
-      min-height: 36px;
-    }
-
-    .active-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(212, 175, 55, 0.16);
-      border: 1px solid var(--gold);
-      color: var(--gold-bright);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-    }
-
-    .filter-chip button {
-      background: none;
-      color: var(--gold-bright);
-      padding: 0 2px;
-      font-size: 0.9rem;
-      line-height: 1;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     .actions-right {
@@ -254,6 +232,7 @@
     .table-wrap {
       max-height: 460px;
       overflow: auto;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border);
       border-radius: 12px;
       position: relative;
@@ -261,6 +240,7 @@
 
     table {
       width: 100%;
+      min-width: 580px;
       border-collapse: collapse;
       font-size: 0.9rem;
     }
@@ -284,13 +264,15 @@
 
     .col-btn {
       flex: 1;
+      min-height: 44px;
       background: transparent;
       color: var(--gold-bright);
       border: none;
       border-radius: 0;
-      padding: 12px 10px 12px 14px;
+      padding: 11px 10px 11px 14px;
       text-align: left;
       font-weight: 700;
+      font-size: 0.88rem;
     }
 
     .col-btn:hover {
@@ -305,13 +287,15 @@
     }
 
     .filter-arrow-btn {
+      min-width: 42px;
+      min-height: 44px;
       background: transparent;
       color: var(--gold);
       border: none;
       border-left: 1px solid rgba(212, 175, 55, 0.18);
       border-radius: 0;
-      padding: 0 12px;
-      font-size: 0.85rem;
+      padding: 0 11px;
+      font-size: 0.9rem;
     }
 
     .filter-arrow-btn:hover,
@@ -322,10 +306,13 @@
     }
 
     .th-static {
-      display: block;
-      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 11px 14px;
       color: var(--gold-bright);
       font-weight: 700;
+      font-size: 0.88rem;
     }
 
     tbody td {
@@ -337,10 +324,23 @@
       background: rgba(212, 175, 55, 0.08);
     }
 
+    .filter-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    .filter-backdrop.open {
+      display: block;
+    }
+
     .filter-dropdown {
       position: fixed;
       z-index: 50;
       width: 300px;
+      max-width: calc(100vw - 24px);
       max-height: 360px;
       display: none;
       flex-direction: column;
@@ -361,8 +361,9 @@
     }
 
     .dropdown-search input {
+      min-height: 40px;
       padding: 8px 10px;
-      font-size: 0.86rem;
+      font-size: 16px;
     }
 
     .dropdown-actions {
@@ -375,13 +376,16 @@
     }
 
     .dropdown-actions button {
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      border-radius: 7px;
+      flex: 1;
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
     }
 
     .dropdown-list {
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 6px;
       display: flex;
       flex-direction: column;
@@ -391,10 +395,11 @@
     .dropdown-option {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
+      min-height: 42px;
       padding: 8px 10px;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.9rem;
       color: var(--text);
       cursor: pointer;
       user-select: none;
@@ -406,8 +411,10 @@
     }
 
     .dropdown-option input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
       margin: 0;
       padding: 0;
       accent-color: var(--gold-bright);
@@ -415,11 +422,11 @@
     }
 
     .chart-box {
-      margin-top: 24px;
+      margin-top: 20px;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
     }
 
     .chart-header {
@@ -428,7 +435,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .chart-header h3 {
@@ -439,7 +446,88 @@
 
     .chart-wrap {
       position: relative;
-      height: 360px;
+      height: 340px;
+    }
+
+    .summary-table {
+      min-width: 100%;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 16px 10px 44px;
+      }
+
+      .panel {
+        padding: 16px 14px;
+        border-radius: 14px;
+      }
+
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #loadBtn {
+        width: 100%;
+      }
+
+      .kpi-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .kpi {
+        padding: 10px 10px;
+      }
+
+      .kpi .k-label {
+        font-size: 0.66rem;
+        letter-spacing: 0.02em;
+      }
+
+      .kpi .k-value {
+        font-size: 1.1rem;
+      }
+
+      .actions-right {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .actions-right button {
+        flex: 1;
+      }
+
+      .table-wrap {
+        max-height: 360px;
+      }
+
+      table {
+        font-size: 0.84rem;
+      }
+
+      tbody td,
+      .th-static,
+      .col-btn {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .chart-wrap {
+        height: 250px;
+      }
+
+      /* En móvil el desplegable se comporta como hoja inferior cómoda */
+      .filter-dropdown {
+        left: 12px !important;
+        right: 12px !important;
+        top: auto !important;
+        bottom: 12px !important;
+        width: auto;
+        max-width: none;
+        max-height: 68vh;
+        border-radius: 16px;
+      }
     }
   </style>
 </head>
@@ -541,7 +629,7 @@
             <canvas id="groupChart"></canvas>
           </div>
           <div class="table-wrap" style="margin-top: 16px; max-height: 260px;">
-            <table>
+            <table class="summary-table">
               <thead>
                 <tr>
                   <th><span class="th-static" id="summaryColLabel">Año</span></th>
@@ -558,6 +646,7 @@
   </div>
 
   <!-- Desplegable multiselección anclado a la flechita de cada columna -->
+  <div class="filter-backdrop" id="filterBackdrop"></div>
   <div class="filter-dropdown" id="filterDropdown" role="menu">
     <div class="dropdown-search">
       <input id="dropdownSearchInput" type="text" placeholder="Buscar opción..." />
@@ -590,6 +679,7 @@
     const downloadCsvBtn = document.getElementById("downloadCsvBtn");
     const solvesTableBody = document.getElementById("solvesTableBody");
 
+    const filterBackdrop = document.getElementById("filterBackdrop");
     const filterDropdown = document.getElementById("filterDropdown");
     const dropdownSearchInput = document.getElementById("dropdownSearchInput");
     const dropdownList = document.getElementById("dropdownList");
@@ -859,6 +949,7 @@
       const top = Math.min(window.innerHeight - 370, rect.bottom + 6);
       filterDropdown.style.left = `${left}px`;
       filterDropdown.style.top = `${top}px`;
+      filterBackdrop.classList.add("open");
       filterDropdown.classList.add("open");
       dropdownSearchInput.focus();
 
@@ -866,6 +957,7 @@
     }
 
     function closeFilterDropdown() {
+      filterBackdrop.classList.remove("open");
       filterDropdown.classList.remove("open");
       openDropdownCol = null;
     }
@@ -1006,6 +1098,8 @@
     });
 
     downloadCsvBtn.addEventListener("click", downloadCsv);
+
+    filterBackdrop.addEventListener("click", closeFilterDropdown);
 
     document.addEventListener("click", (e) => {
       if (!filterDropdown.contains(e.target) && !e.target.closest(".filter-arrow-btn")) {
