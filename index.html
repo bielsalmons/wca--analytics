@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WCA Analytics — Análisis principal</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #121216;
+      --card-2: #18181f;
+      --gold: #d4af37;
+      --gold-bright: #f5d77f;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --border: rgba(212, 175, 55, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 18px 64px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b1608 0%, var(--bg) 48%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      letter-spacing: 0.04em;
+      color: var(--gold-bright);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold-bright);
+    }
+
+    button {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+      color: #111;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--gold-bright);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(212, 175, 55, 0.14);
+      filter: none;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--gold-bright);
+    }
+
+    .badge {
+      font-size: 0.82rem;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 54px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      background: rgba(24, 24, 31, 0.55);
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .kpi .k-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi .k-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      min-height: 36px;
+    }
+
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+
+    .filter-chip button {
+      background: none;
+      color: var(--gold-bright);
+      padding: 0 2px;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .actions-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .table-wrap {
+      max-height: 460px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #1b1911;
+      color: var(--gold-bright);
+      text-align: left;
+      padding: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .th-inner {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+
+    .col-btn {
+      flex: 1;
+      background: transparent;
+      color: var(--gold-bright);
+      border: none;
+      border-radius: 0;
+      padding: 12px 10px 12px 14px;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .col-btn:hover {
+      background: rgba(212, 175, 55, 0.14);
+      filter: none;
+    }
+
+    .col-btn.active {
+      background: rgba(212, 175, 55, 0.24);
+      color: #fff3c4;
+      box-shadow: inset 0 -2px 0 var(--gold-bright);
+    }
+
+    .filter-arrow-btn {
+      background: transparent;
+      color: var(--gold);
+      border: none;
+      border-left: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 0;
+      padding: 0 12px;
+      font-size: 0.85rem;
+    }
+
+    .filter-arrow-btn:hover,
+    .filter-arrow-btn.filtered {
+      background: rgba(212, 175, 55, 0.28);
+      color: #fff3c4;
+      filter: none;
+    }
+
+    .th-static {
+      display: block;
+      padding: 12px 14px;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    tbody tr:hover {
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .filter-dropdown {
+      position: fixed;
+      z-index: 50;
+      width: 300px;
+      max-height: 360px;
+      display: none;
+      flex-direction: column;
+      background: #14141a;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+    }
+
+    .filter-dropdown.open {
+      display: flex;
+    }
+
+    .dropdown-search {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dropdown-search input {
+      padding: 8px 10px;
+      font-size: 0.86rem;
+    }
+
+    .dropdown-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .dropdown-actions button {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+
+    .dropdown-list {
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dropdown-option {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .dropdown-option:hover {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-bright);
+    }
+
+    .dropdown-option input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      accent-color: var(--gold-bright);
+      cursor: pointer;
+    }
+
+    .chart-box {
+      margin-top: 24px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .chart-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--gold-bright);
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 360px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>WCA Speedcubing Analytics</h1>
+      <p class="subtitle">Introduce un WCA ID o nombre para cargar el DataFrame y los gráficos de agrupación</p>
+    </header>
+
+    <section class="panel">
+      <div class="controls-grid">
+        <div>
+          <label for="queryInput">Nombre o WCA ID</label>
+          <input id="queryInput" type="text" value="" placeholder="Ej. Nuria Soria o 2015GONZ08" />
+        </div>
+        <div>
+          <label for="eventSelect">Categoría</label>
+          <select id="eventSelect" disabled>
+            <option value="">Selecciona un competidor</option>
+          </select>
+        </div>
+        <button id="loadBtn" type="button">Buscar</button>
+      </div>
+      <div id="statusText" class="status">Esperando un WCA ID o nombre.</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>Análisis principal</h2>
+        <span class="badge" id="competitorBadge">Sin competidor</span>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        Aún no hay datos cargados. Escribe un nombre o WCA ID arriba y pulsa <strong>Buscar</strong>.
+      </div>
+
+      <div id="workspace" style="display: none;">
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="k-label">Media general válida</div>
+            <div class="k-value" id="kpiMedia">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Solves mostradas</div>
+            <div class="k-value" id="kpiCount">0</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Agrupación activa</div>
+            <div class="k-value" id="kpiGroup">Año</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="actions-right">
+            <button class="btn-ghost" id="clearFiltersBtn" type="button" style="display: none;">
+              Limpiar filtros
+            </button>
+            <button id="downloadCsvBtn" type="button">Descargar DataFrame (CSV)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 64px;"><span class="th-static">#</span></th>
+                <th>
+                  <div class="th-inner">
+                    <button class="col-btn" type="button" data-group="competicion">competición</button>
+                    <button class="filter-arrow-btn" type="button" data-filter-col="competicion" title="Filtrar competición">▾</button>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-inner">
+                    <button class="col-btn" type="button" data-group="ronda">ronda</button>
+                    <button class="filter-arrow-btn" type="button" data-filter-col="ronda" title="Filtrar ronda">▾</button>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-inner">
+                    <button class="col-btn active" type="button" data-group="Año">Año</button>
+                    <button class="filter-arrow-btn" type="button" data-filter-col="Año" title="Filtrar Año">▾</button>
+                  </div>
+                </th>
+                <th><span class="th-static">tiempos</span></th>
+              </tr>
+            </thead>
+            <tbody id="solvesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-header">
+            <h3 id="groupChartTitle">Media por Año</h3>
+            <span class="badge" id="totalSolvesBadge">Total solves: 0</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="groupChart"></canvas>
+          </div>
+          <div class="table-wrap" style="margin-top: 16px; max-height: 260px;">
+            <table>
+              <thead>
+                <tr>
+                  <th><span class="th-static" id="summaryColLabel">Año</span></th>
+                  <th><span class="th-static">Media (s)</span></th>
+                  <th><span class="th-static">Solves válidas</span></th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Desplegable multiselección anclado a la flechita de cada columna -->
+  <div class="filter-dropdown" id="filterDropdown" role="menu">
+    <div class="dropdown-search">
+      <input id="dropdownSearchInput" type="text" placeholder="Buscar opción..." />
+    </div>
+    <div class="dropdown-actions">
+      <button class="btn-ghost" id="selectAllBtn" type="button">Seleccionar todo</button>
+      <button class="btn-ghost" id="clearColBtn" type="button">Vaciar</button>
+    </div>
+    <div class="dropdown-list" id="dropdownList"></div>
+  </div>
+
+  <script>
+    const queryInput = document.getElementById("queryInput");
+    const eventSelect = document.getElementById("eventSelect");
+    const loadBtn = document.getElementById("loadBtn");
+    const statusText = document.getElementById("statusText");
+    const competitorBadge = document.getElementById("competitorBadge");
+    const totalSolvesBadge = document.getElementById("totalSolvesBadge");
+
+    const emptyState = document.getElementById("emptyState");
+    const workspace = document.getElementById("workspace");
+
+    const kpiMedia = document.getElementById("kpiMedia");
+    const kpiCount = document.getElementById("kpiCount");
+    const kpiGroup = document.getElementById("kpiGroup");
+
+    const groupButtons = document.querySelectorAll(".col-btn[data-group]");
+    const filterArrowButtons = document.querySelectorAll(".filter-arrow-btn[data-filter-col]");
+    const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+    const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+    const solvesTableBody = document.getElementById("solvesTableBody");
+
+    const filterDropdown = document.getElementById("filterDropdown");
+    const dropdownSearchInput = document.getElementById("dropdownSearchInput");
+    const dropdownList = document.getElementById("dropdownList");
+    const selectAllBtn = document.getElementById("selectAllBtn");
+    const clearColBtn = document.getElementById("clearColBtn");
+
+    const groupChartTitle = document.getElementById("groupChartTitle");
+    const summaryColLabel = document.getElementById("summaryColLabel");
+    const summaryTableBody = document.getElementById("summaryTableBody");
+
+    let currentResults = null;
+    let currentPersonName = "competidor";
+    let currentWcaId = "";
+    let currentOrderedRows = [];
+    let currentFilteredRows = [];
+    let activeGroupBy = "Año";
+    let activeFilters = {
+      competicion: new Set(),
+      ronda: new Set(),
+      Año: new Set()
+    };
+    let openDropdownCol = null;
+    let groupChart = null;
+
+    async function resolveWcaId(rawQuery) {
+      const clean = rawQuery.trim();
+      if (!clean) throw new Error("Escribe un WCA ID o nombre.");
+      const upper = clean.toUpperCase();
+      if (/^\d{4}[A-Z]{4}\d{2}$/.test(upper)) {
+        return { wcaId: upper, name: upper };
+      }
+      const res = await fetch(
+        `https://www.worldcubeassociation.org/api/v0/search/persons?q=${encodeURIComponent(clean)}`
+      );
+      if (!res.ok) throw new Error("No se pudo buscar el competidor en la WCA.");
+      const data = await res.json();
+      const person = data.result?.[0];
+      if (!person) throw new Error("No se encontró ningún competidor con ese nombre.");
+      return { wcaId: person.wca_id, name: person.name };
+    }
+
+    function buildOrderedRows(results, eventId) {
+      const rows = [];
+      let idRonda = 0;
+
+      for (const [competicion, eventos] of Object.entries(results || {})) {
+        const rounds = eventos?.[eventId];
+        if (!Array.isArray(rounds)) continue;
+
+        const yearMatch = competicion.slice(-4);
+        const year = /^\d{4}$/.test(yearMatch) ? Number(yearMatch) : null;
+
+        for (const roundObj of rounds) {
+          const solves = Array.isArray(roundObj.solves) ? roundObj.solves : [];
+          const roundRows = solves.map((rawSolve, idx) => {
+            const isValid = rawSolve > 0;
+            return {
+              competicion,
+              ronda: roundObj.round ?? "",
+              Año: year,
+              tiempos: isValid ? Number((rawSolve / 100).toFixed(2)) : null,
+              n_solve: idx + 1,
+              id_ronda: idRonda
+            };
+          });
+
+          roundRows.sort((a, b) => b.n_solve - a.n_solve);
+          rows.push(...roundRows);
+          idRonda += 1;
+        }
+      }
+      return rows;
+    }
+
+    function applyColumnFilters(rows) {
+      return rows.filter((r) => {
+        if (activeFilters.competicion.size && !activeFilters.competicion.has(r.competicion)) return false;
+        if (activeFilters.ronda.size && !activeFilters.ronda.has(r.ronda)) return false;
+        if (activeFilters.Año.size && !activeFilters.Año.has(String(r.Año))) return false;
+        return true;
+      });
+    }
+
+    function renderFilterChips() {
+      let totalSelected = 0;
+      filterArrowButtons.forEach((btn) => {
+        const col = btn.dataset.filterCol;
+        const count = activeFilters[col].size;
+        totalSelected += count;
+        btn.classList.toggle("filtered", count > 0);
+      });
+      clearFiltersBtn.style.display = totalSelected > 0 ? "inline-flex" : "none";
+    }
+
+    function renderGroupChartAndSummary(rows, groupKey) {
+      const grouped = new Map();
+
+      for (const r of rows) {
+        if (r.tiempos === null) continue;
+        const keyVal = r[groupKey];
+        if (keyVal === null || keyVal === undefined || keyVal === "") continue;
+        const key = String(keyVal);
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(r.tiempos);
+      }
+
+      let keys = Array.from(grouped.keys());
+      if (groupKey === "Año") {
+        keys.sort((a, b) => Number(a) - Number(b));
+      } else if (groupKey === "competicion") {
+        keys.reverse();
+      }
+
+      const averages = keys.map((k) => {
+        const arr = grouped.get(k);
+        return Number((arr.reduce((acc, v) => acc + v, 0) / arr.length).toFixed(2));
+      });
+
+      const labelMap = {
+        Año: "Año",
+        ronda: "Tipo de ronda",
+        competicion: "Competición"
+      };
+
+      const readableLabel = labelMap[groupKey] || groupKey;
+      kpiGroup.textContent = readableLabel;
+      groupChartTitle.textContent = `Media por ${readableLabel}`;
+      summaryColLabel.textContent = readableLabel;
+
+      const isCategorical = groupKey !== "Año";
+      const hideCompetitionTicks = groupKey === "competicion";
+      const ctx = document.getElementById("groupChart").getContext("2d");
+      if (groupChart) groupChart.destroy();
+
+      groupChart = new Chart(ctx, {
+        type: isCategorical ? "bar" : "line",
+        data: {
+          labels: keys,
+          datasets: [{
+            data: averages,
+            borderColor: "#f5d77f",
+            backgroundColor: isCategorical
+              ? "rgba(212, 175, 55, 0.72)"
+              : "rgba(212, 175, 55, 0.18)",
+            borderWidth: isCategorical ? 1 : 2.5,
+            borderRadius: isCategorical ? 8 : 0,
+            pointBackgroundColor: "#d4af37",
+            pointRadius: 4,
+            tension: 0.25,
+            fill: !isCategorical
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => items[0]?.label ?? "",
+                label: (item) => `Media: ${Number(item.raw).toFixed(2)} s`
+              }
+            }
+          },
+          scales: {
+            x: {
+              display: !hideCompetitionTicks,
+              ticks: {
+                color: "#d4d4d8",
+                maxRotation: 0,
+                autoSkip: true
+              },
+              grid: { color: "rgba(255,255,255,0.06)" }
+            },
+            y: {
+              ticks: { color: "#d4d4d8" },
+              grid: { color: "rgba(255,255,255,0.06)" }
+            }
+          }
+        }
+      });
+
+      summaryTableBody.innerHTML = keys.length
+        ? keys.map((k, i) => `
+            <tr>
+              <td>${k}</td>
+              <td>${averages[i].toFixed(2)}</td>
+              <td>${grouped.get(k).length}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="3" style="text-align:center; color: var(--muted);">Sin datos para agrupar.</td></tr>`;
+    }
+
+    function renderView() {
+      if (!currentOrderedRows.length) return;
+
+      const validRows = currentOrderedRows.filter((r) => r.tiempos !== null);
+      currentFilteredRows = applyColumnFilters(validRows);
+
+      const avg = currentFilteredRows.length
+        ? (currentFilteredRows.reduce((sum, r) => sum + r.tiempos, 0) / currentFilteredRows.length).toFixed(2)
+        : "—";
+
+      kpiMedia.textContent = avg === "—" ? "—" : `${avg} s`;
+      kpiCount.textContent = String(currentFilteredRows.length);
+
+      renderFilterChips();
+
+      solvesTableBody.innerHTML = currentFilteredRows.length
+        ? currentFilteredRows.map((r, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${r.competicion}</td>
+              <td>${r.ronda}</td>
+              <td>${r.Año ?? "—"}</td>
+              <td>${r.tiempos.toFixed(2)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="text-align:center; color: var(--muted);">No hay filas que coincidan con los filtros seleccionados.</td></tr>`;
+
+      renderGroupChartAndSummary(currentFilteredRows, activeGroupBy);
+    }
+
+    function getColumnOptions(col) {
+      const validRows = currentOrderedRows.filter((r) => r.tiempos !== null);
+      const values = Array.from(
+        new Set(
+          validRows
+            .map((r) => r[col])
+            .filter((v) => v !== null && v !== undefined && v !== "")
+            .map(String)
+        )
+      );
+      if (col === "Año") {
+        values.sort((a, b) => Number(b) - Number(a));
+      }
+      return values;
+    }
+
+    function openFilterDropdown(col, anchorEl) {
+      openDropdownCol = col;
+      const values = getColumnOptions(col);
+      dropdownSearchInput.value = "";
+
+      const renderOptions = (query = "") => {
+        const q = query.trim().toLowerCase();
+        const filtered = values.filter((v) => v.toLowerCase().includes(q));
+        const selectedSet = activeFilters[col];
+
+        dropdownList.innerHTML = filtered.length
+          ? filtered.map((v) => {
+              const checked = selectedSet.has(v) ? "checked" : "";
+              return `
+                <label class="dropdown-option">
+                  <input type="checkbox" value="${encodeURIComponent(v)}" ${checked} />
+                  <span>${v}</span>
+                </label>
+              `;
+            }).join("")
+          : `<div style="padding: 10px; color: var(--muted); font-size: 0.85rem;">Sin coincidencias.</div>`;
+      };
+
+      renderOptions();
+
+      const rect = anchorEl.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - 316, Math.max(12, rect.left - 240));
+      const top = Math.min(window.innerHeight - 370, rect.bottom + 6);
+      filterDropdown.style.left = `${left}px`;
+      filterDropdown.style.top = `${top}px`;
+      filterDropdown.classList.add("open");
+      dropdownSearchInput.focus();
+
+      dropdownSearchInput.oninput = () => renderOptions(dropdownSearchInput.value);
+    }
+
+    function closeFilterDropdown() {
+      filterDropdown.classList.remove("open");
+      openDropdownCol = null;
+    }
+
+    function downloadCsv() {
+      if (!currentFilteredRows.length) return;
+      const headers = ["competicion", "ronda", "Año", "tiempos"];
+      const escapeCsv = (val) => {
+        const s = String(val ?? "");
+        return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [
+        headers.join(","),
+        ...currentFilteredRows.map((r) =>
+          [r.competicion, r.ronda, r.Año ?? "", r.tiempos.toFixed(2)].map(escapeCsv).join(",")
+        )
+      ];
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = `${currentWcaId || currentPersonName}_${eventSelect.value || "cat"}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+      a.href = url;
+      a.download = `${safeName}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function populateEvent(eventId) {
+      currentOrderedRows = buildOrderedRows(currentResults, eventId);
+      activeFilters = { competicion: new Set(), ronda: new Set(), Año: new Set() };
+      closeFilterDropdown();
+
+      const totalSolves = currentOrderedRows.length;
+      totalSolvesBadge.textContent = `Total solves: ${totalSolves}`;
+
+      if (totalSolves === 0) {
+        workspace.style.display = "none";
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      workspace.style.display = "block";
+      renderView();
+    }
+
+    async function loadCompetitor() {
+      try {
+        statusText.textContent = "Buscando competidor...";
+        const { wcaId, name } = await resolveWcaId(queryInput.value);
+
+        statusText.textContent = `Descargando historial de ${name} (${wcaId})...`;
+        const url = `https://raw.githubusercontent.com/robiningelbrecht/wca-rest-api/refs/heads/v1/persons/${wcaId}.json`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("No se pudo descargar el JSON del competidor.");
+
+        const personData = await res.json();
+        currentPersonName = personData.name || name;
+        currentWcaId = wcaId;
+        currentResults = personData.results || {};
+
+        const eventsSet = new Set();
+        for (const eventos of Object.values(currentResults)) {
+          for (const ev of Object.keys(eventos || {})) eventsSet.add(ev);
+        }
+        const events = Array.from(eventsSet);
+        if (!events.length) throw new Error("Este competidor no tiene categorías registradas.");
+
+        eventSelect.innerHTML = events.map((ev) => `<option value="${ev}">${ev}</option>`).join("");
+        eventSelect.disabled = false;
+
+        const defaultEvent = events.includes("333") ? "333" : events[0];
+        eventSelect.value = defaultEvent;
+
+        competitorBadge.textContent = `${currentPersonName} (${wcaId})`;
+        statusText.textContent = `Datos cargados para ${currentPersonName}.`;
+
+        populateEvent(defaultEvent);
+      } catch (err) {
+        statusText.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    groupButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeGroupBy = btn.dataset.group;
+        groupButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        renderView();
+      });
+    });
+
+    filterArrowButtons.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const col = btn.dataset.filterCol;
+        if (openDropdownCol === col) {
+          closeFilterDropdown();
+        } else {
+          openFilterDropdown(col, btn);
+        }
+      });
+    });
+
+    dropdownList.addEventListener("change", (e) => {
+      const cb = e.target.closest('input[type="checkbox"]');
+      if (!cb || !openDropdownCol) return;
+      const val = decodeURIComponent(cb.value);
+      if (cb.checked) {
+        activeFilters[openDropdownCol].add(val);
+      } else {
+        activeFilters[openDropdownCol].delete(val);
+      }
+      renderView();
+    });
+
+    selectAllBtn.addEventListener("click", () => {
+      if (!openDropdownCol) return;
+      const q = dropdownSearchInput.value.trim().toLowerCase();
+      const values = getColumnOptions(openDropdownCol).filter((v) => v.toLowerCase().includes(q));
+      values.forEach((v) => activeFilters[openDropdownCol].add(v));
+      openFilterDropdown(openDropdownCol, document.querySelector(`.filter-arrow-btn[data-filter-col="${openDropdownCol}"]`));
+      renderView();
+    });
+
+    clearColBtn.addEventListener("click", () => {
+      if (!openDropdownCol) return;
+      activeFilters[openDropdownCol].clear();
+      openFilterDropdown(openDropdownCol, document.querySelector(`.filter-arrow-btn[data-filter-col="${openDropdownCol}"]`));
+      renderView();
+    });
+
+    clearFiltersBtn.addEventListener("click", () => {
+      activeFilters = { competicion: new Set(), ronda: new Set(), Año: new Set() };
+      renderView();
+    });
+
+    downloadCsvBtn.addEventListener("click", downloadCsv);
+
+    document.addEventListener("click", (e) => {
+      if (!filterDropdown.contains(e.target) && !e.target.closest(".filter-arrow-btn")) {
+        closeFilterDropdown();
+      }
+    });
+
+    loadBtn.addEventListener("click", loadCompetitor);
+    queryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadCompetitor();
+    });
+    eventSelect.addEventListener("change", () => populateEvent(eventSelect.value));
+  </script>
+</body>
+</html>
