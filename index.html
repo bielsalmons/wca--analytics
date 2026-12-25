@@ -519,16 +519,134 @@
 
       /* En móvil el desplegable se comporta como hoja inferior cómoda */
       .filter-dropdown {
-        left: 12px !important;
-        right: 12px !important;
+        left: 10px !important;
+        right: 10px !important;
         top: auto !important;
-        bottom: 12px !important;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
         width: auto;
         max-width: none;
-        max-height: 68vh;
-        border-radius: 16px;
+        max-height: 72vh;
+        border-radius: 18px;
+      }
+
+      .filter-trigger-btn {
+        min-height: 48px;
+        padding: 12px 14px;
+        font-size: 0.94rem;
+      }
+
+      .df-accordion-toggle {
+        min-height: 50px;
+        padding: 14px 16px;
+      }
+
+      .best-comp-note {
+        font-size: 0.88rem;
+        padding: 10px 12px;
+      }
+
+      .chart-header {
+        align-items: flex-start;
+      }
+
+      .chart-header h3 {
+        font-size: 1rem;
       }
     }
+  
+    .controls-grid.no-event {
+      grid-template-columns: 2fr auto;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .controls-grid.no-event {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .filter-trigger-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-2);
+      color: var(--gold-bright);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .filter-trigger-btn:hover,
+    .filter-trigger-btn.filtered {
+      background: rgba(212, 175, 55, 0.22);
+      border-color: var(--gold-bright);
+      color: #fff3c4;
+      filter: none;
+    }
+
+    .df-accordion {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card-2);
+      overflow: hidden;
+    }
+
+    .df-accordion-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #1b1911;
+      color: var(--gold-bright);
+      border: none;
+      border-radius: 0;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .df-accordion-toggle:hover {
+      background: rgba(212, 175, 55, 0.2);
+      filter: none;
+    }
+
+    .df-accordion-body {
+      display: none;
+      padding: 14px;
+    }
+
+    .df-accordion.open .df-accordion-body {
+      display: block;
+    }
+
+  
+    .best-comp-note {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(146, 108, 12, 0.16);
+      border: 1px solid rgba(184, 134, 11, 0.55);
+      color: #f5d77f;
+      font-size: 0.92rem;
+      display: none;
+    }
+
   </style>
 </head>
 <body>
@@ -539,12 +657,12 @@
     </header>
 
     <section class="panel">
-      <div class="controls-grid">
+      <div class="controls-grid no-event" id="controlsGrid">
         <div>
           <label for="queryInput">Nombre o WCA ID</label>
           <input id="queryInput" type="text" value="" placeholder="Ej. Nuria Soria o 2015GONZ08" />
         </div>
-        <div>
+        <div id="eventFieldWrap" style="display: none;">
           <label for="eventSelect">Categoría</label>
           <select id="eventSelect" disabled>
             <option value="">Selecciona un competidor</option>
@@ -581,6 +699,21 @@
           </div>
         </div>
 
+        <div class="filter-bar">
+          <button class="filter-trigger-btn filter-arrow-btn" type="button" data-filter-col="Año">
+            <span id="filterLabelYear">Año</span>
+            <span>▾</span>
+          </button>
+          <button class="filter-trigger-btn filter-arrow-btn" type="button" data-filter-col="ronda">
+            <span id="filterLabelRound">Ronda</span>
+            <span>▾</span>
+          </button>
+          <button class="filter-trigger-btn filter-arrow-btn" type="button" data-filter-col="competicion">
+            <span id="filterLabelComp">Competiciones</span>
+            <span>▾</span>
+          </button>
+        </div>
+
         <div class="toolbar">
           <div class="actions-right">
             <button class="btn-ghost" id="clearFiltersBtn" type="button" style="display: none;">
@@ -590,37 +723,7 @@
           </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 64px;"><span class="th-static">#</span></th>
-                <th>
-                  <div class="th-inner">
-                    <button class="col-btn" type="button" data-group="competicion">competición</button>
-                    <button class="filter-arrow-btn" type="button" data-filter-col="competicion" title="Filtrar competición">▾</button>
-                  </div>
-                </th>
-                <th>
-                  <div class="th-inner">
-                    <button class="col-btn" type="button" data-group="ronda">ronda</button>
-                    <button class="filter-arrow-btn" type="button" data-filter-col="ronda" title="Filtrar ronda">▾</button>
-                  </div>
-                </th>
-                <th>
-                  <div class="th-inner">
-                    <button class="col-btn active" type="button" data-group="Año">Año</button>
-                    <button class="filter-arrow-btn" type="button" data-filter-col="Año" title="Filtrar Año">▾</button>
-                  </div>
-                </th>
-                <th><span class="th-static">tiempos</span></th>
-              </tr>
-            </thead>
-            <tbody id="solvesTableBody"></tbody>
-          </table>
-        </div>
-
-        <div class="chart-box">
+        <div class="chart-box" style="margin-top: 0;">
           <div class="chart-header">
             <h3 id="groupChartTitle">Media por Año</h3>
             <span class="badge" id="totalSolvesBadge">Total solves: 0</span>
@@ -628,6 +731,7 @@
           <div class="chart-wrap">
             <canvas id="groupChart"></canvas>
           </div>
+          <div class="best-comp-note" id="bestCompNote"></div>
           <div class="table-wrap" style="margin-top: 16px; max-height: 260px;">
             <table class="summary-table">
               <thead>
@@ -639,6 +743,44 @@
               </thead>
               <tbody id="summaryTableBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <div class="df-accordion" id="dfAccordion">
+          <button class="df-accordion-toggle" id="dfAccordionToggle" type="button" aria-expanded="false">
+            <span>DataFrame completo</span>
+            <span id="dfAccordionArrow">▾</span>
+          </button>
+          <div class="df-accordion-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 64px;"><span class="th-static">#</span></th>
+                    <th>
+                      <div class="th-inner">
+                        <button class="col-btn" type="button" data-group="competicion">competición</button>
+                        <button class="filter-arrow-btn" type="button" data-filter-col="competicion" title="Filtrar competición">▾</button>
+                      </div>
+                    </th>
+                    <th>
+                      <div class="th-inner">
+                        <button class="col-btn" type="button" data-group="ronda">ronda</button>
+                        <button class="filter-arrow-btn" type="button" data-filter-col="ronda" title="Filtrar ronda">▾</button>
+                      </div>
+                    </th>
+                    <th>
+                      <div class="th-inner">
+                        <button class="col-btn active" type="button" data-group="Año">Año</button>
+                        <button class="filter-arrow-btn" type="button" data-filter-col="Año" title="Filtrar Año">▾</button>
+                      </div>
+                    </th>
+                    <th><span class="th-static">tiempos</span></th>
+                  </tr>
+                </thead>
+                <tbody id="solvesTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -660,7 +802,12 @@
 
   <script>
     const queryInput = document.getElementById("queryInput");
+    const controlsGrid = document.getElementById("controlsGrid");
+    const eventFieldWrap = document.getElementById("eventFieldWrap");
     const eventSelect = document.getElementById("eventSelect");
+    const dfAccordion = document.getElementById("dfAccordion");
+    const dfAccordionToggle = document.getElementById("dfAccordionToggle");
+    const dfAccordionArrow = document.getElementById("dfAccordionArrow");
     const loadBtn = document.getElementById("loadBtn");
     const statusText = document.getElementById("statusText");
     const competitorBadge = document.getElementById("competitorBadge");
@@ -687,6 +834,7 @@
     const clearColBtn = document.getElementById("clearColBtn");
 
     const groupChartTitle = document.getElementById("groupChartTitle");
+    const bestCompNote = document.getElementById("bestCompNote");
     const summaryColLabel = document.getElementById("summaryColLabel");
     const summaryTableBody = document.getElementById("summaryTableBody");
 
@@ -771,6 +919,14 @@
         totalSelected += count;
         btn.classList.toggle("filtered", count > 0);
       });
+
+      const yearLabel = document.getElementById("filterLabelYear");
+      const roundLabel = document.getElementById("filterLabelRound");
+      const compLabel = document.getElementById("filterLabelComp");
+      if (yearLabel) yearLabel.textContent = activeFilters.Año.size ? `Año (${activeFilters.Año.size})` : "Año";
+      if (roundLabel) roundLabel.textContent = activeFilters.ronda.size ? `Ronda (${activeFilters.ronda.size})` : "Ronda";
+      if (compLabel) compLabel.textContent = activeFilters.competicion.size ? `Competiciones (${activeFilters.competicion.size})` : "Competiciones";
+
       clearFiltersBtn.style.display = totalSelected > 0 ? "inline-flex" : "none";
     }
 
@@ -811,6 +967,25 @@
 
       const isCategorical = groupKey !== "Año";
       const hideCompetitionTicks = groupKey === "competicion";
+      const isCompetitionGroup = groupKey === "competicion";
+      const minAvg = averages.length ? Math.min(...averages) : null;
+
+      const barBackgrounds = averages.map((val) => {
+        if (!isCategorical) return "rgba(212, 175, 55, 0.18)";
+        if (isCompetitionGroup && minAvg !== null && val === minAvg) {
+          return "rgba(138, 98, 8, 0.98)";
+        }
+        return "rgba(212, 175, 55, 0.72)";
+      });
+
+      const barBorders = averages.map((val) => {
+        if (!isCategorical) return "#f5d77f";
+        if (isCompetitionGroup && minAvg !== null && val === minAvg) {
+          return "#b8860b";
+        }
+        return "#f5d77f";
+      });
+
       const ctx = document.getElementById("groupChart").getContext("2d");
       if (groupChart) groupChart.destroy();
 
@@ -820,11 +995,9 @@
           labels: keys,
           datasets: [{
             data: averages,
-            borderColor: "#f5d77f",
-            backgroundColor: isCategorical
-              ? "rgba(212, 175, 55, 0.72)"
-              : "rgba(212, 175, 55, 0.18)",
-            borderWidth: isCategorical ? 1 : 2.5,
+            borderColor: isCategorical ? barBorders : "#f5d77f",
+            backgroundColor: isCategorical ? barBackgrounds : "rgba(212, 175, 55, 0.18)",
+            borderWidth: isCategorical ? 1.5 : 2.5,
             borderRadius: isCategorical ? 8 : 0,
             pointBackgroundColor: "#d4af37",
             pointRadius: 4,
@@ -835,12 +1008,24 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: {
+            padding: {
+              top: window.innerWidth <= 720 ? 6 : 10,
+              right: window.innerWidth <= 720 ? 4 : 10,
+              left: 0,
+              bottom: 0
+            }
+          },
           plugins: {
             legend: { display: false },
             tooltip: {
               callbacks: {
                 title: (items) => items[0]?.label ?? "",
-                label: (item) => `Media: ${Number(item.raw).toFixed(2)} s`
+                label: (item) => {
+                  const val = Number(item.raw);
+                  const suffix = isCompetitionGroup && minAvg !== null && val === minAvg ? " (mejor resultado)" : "";
+                  return `Media: ${val.toFixed(2)} s${suffix}`;
+                }
               }
             }
           },
@@ -871,6 +1056,15 @@
             </tr>
           `).join("")
         : `<tr><td colspan="3" style="text-align:center; color: var(--muted);">Sin datos para agrupar.</td></tr>`;
+
+      if (isCompetitionGroup && minAvg !== null && keys.length) {
+        const bestComps = keys.filter((_, i) => averages[i] === minAvg);
+        bestCompNote.textContent = `La mejor competición del ${currentPersonName} en el periodo seleccionado fue ${bestComps.join(", ")}.`;
+        bestCompNote.style.display = "block";
+      } else {
+        bestCompNote.textContent = "";
+        bestCompNote.style.display = "none";
+      }
     }
 
     function renderView() {
@@ -900,7 +1094,16 @@
           `).join("")
         : `<tr><td colspan="5" style="text-align:center; color: var(--muted);">No hay filas que coincidan con los filtros seleccionados.</td></tr>`;
 
-      renderGroupChartAndSummary(currentFilteredRows, activeGroupBy);
+      let chartGroup = activeGroupBy;
+      if (activeFilters.competicion.size > 0) {
+        chartGroup = "competicion";
+      } else if (activeFilters.ronda.size > 0) {
+        chartGroup = "ronda";
+      } else if (activeFilters.Año.size > 0) {
+        chartGroup = "Año";
+      }
+      groupButtons.forEach((b) => b.classList.toggle("active", b.dataset.group === chartGroup));
+      renderGroupChartAndSummary(currentFilteredRows, chartGroup);
     }
 
     function getColumnOptions(col) {
@@ -951,6 +1154,9 @@
       filterDropdown.style.top = `${top}px`;
       filterBackdrop.classList.add("open");
       filterDropdown.classList.add("open");
+      if (window.innerWidth <= 720) {
+        document.body.style.overflow = "hidden";
+      }
       dropdownSearchInput.focus();
 
       dropdownSearchInput.oninput = () => renderOptions(dropdownSearchInput.value);
@@ -959,6 +1165,7 @@
     function closeFilterDropdown() {
       filterBackdrop.classList.remove("open");
       filterDropdown.classList.remove("open");
+      document.body.style.overflow = "";
       openDropdownCol = null;
     }
 
@@ -1002,6 +1209,9 @@
         return;
       }
 
+      dfAccordion.classList.remove("open");
+      dfAccordionToggle.setAttribute("aria-expanded", "false");
+      dfAccordionArrow.textContent = "▾";
       emptyState.style.display = "none";
       workspace.style.display = "block";
       renderView();
@@ -1031,6 +1241,8 @@
 
         eventSelect.innerHTML = events.map((ev) => `<option value="${ev}">${ev}</option>`).join("");
         eventSelect.disabled = false;
+        eventFieldWrap.style.display = "block";
+        controlsGrid.classList.remove("no-event");
 
         const defaultEvent = events.includes("333") ? "333" : events[0];
         eventSelect.value = defaultEvent;
@@ -1105,6 +1317,12 @@
       if (!filterDropdown.contains(e.target) && !e.target.closest(".filter-arrow-btn")) {
         closeFilterDropdown();
       }
+    });
+
+    dfAccordionToggle.addEventListener("click", () => {
+      const isOpen = dfAccordion.classList.toggle("open");
+      dfAccordionToggle.setAttribute("aria-expanded", String(isOpen));
+      dfAccordionArrow.textContent = isOpen ? "▴" : "▾";
     });
 
     loadBtn.addEventListener("click", loadCompetitor);
