@@ -305,6 +305,7 @@
       padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
+      z-index: 1;
     }
 
     tbody td {
@@ -362,6 +363,17 @@
 
     .cstimer-table tbody td.muted-cell {
       color: #6b7280;
+      cursor: default;
+    }
+
+    .cstimer-table tbody td.time-cell {
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .cstimer-table tbody td.time-cell:hover {
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-bright);
     }
 
     .cstimer-note {
@@ -430,6 +442,86 @@
       height: 42px;
     }
 
+    /* Modal de detalle de media */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .btn-close {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .trimmed-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.32);
+    }
+
+    .counted-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid var(--border);
+    }
+
     /* Adaptación móvil */
     @media (max-width: 720px) {
       body {
@@ -456,7 +548,6 @@
         gap: 12px;
       }
 
-      /* 16px evita el zoom automático al enfocar inputs/selects en iOS */
       input, select {
         font-size: 16px;
         height: 46px;
@@ -540,6 +631,10 @@
         min-width: 0;
         height: 44px;
       }
+
+      .modal-card {
+        padding: 16px;
+      }
     }
   </style>
 </head>
@@ -576,7 +671,7 @@
       <button type="button" class="hub-card" data-section="sesion">
         <span class="hub-icon">⏱️</span>
         <span class="hub-title">Sesión oficial</span>
-        <span class="hub-desc">Medias actuales estilo csTimer (ao5 – ao1000)</span>
+        <span class="hub-desc">Medias actuales y mejores estilo csTimer (ao5 – ao1000)</span>
       </button>
     </nav>
 
@@ -661,9 +756,38 @@
         </table>
       </div>
       <p class="cstimer-note">
-        Los DNF/DNS se tratan como el peor tiempo posible (∞). La columna <strong>Mejor</strong> se añadirá próximamente.
+        Pulsa cualquier valor de <strong>Actual</strong> o <strong>Mejor</strong> para ver las solves que lo forman. Los DNF/DNS se tratan como ∞.
       </p>
     </section>
+  </div>
+
+  <!-- Modal de detalle de media -->
+  <div class="modal-backdrop" id="averageModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modalTitle">Detalle de media</h3>
+          <div class="status" id="modalSubtitle" style="margin-top: 4px;"></div>
+        </div>
+        <button type="button" class="btn-close" id="closeModalBtn">Cerrar ✕</button>
+      </div>
+
+      <div class="table-wrap" style="max-height: 420px;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Competición</th>
+              <th>Ronda</th>
+              <th>n_solve</th>
+              <th>Tiempo (s)</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="modalSolvesBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -680,6 +804,7 @@
 
     const sectionEvolucion = document.getElementById("section-evolucion");
     const sectionSesion = document.getElementById("section-sesion");
+
     const badgeEvolucion = document.getElementById("badgeEvolucion");
     const badgeSesion = document.getElementById("badgeSesion");
 
@@ -691,9 +816,16 @@
     const fullDfBody = document.getElementById("fullDfBody");
     const csTimerBody = document.getElementById("csTimerBody");
 
+    const averageModal = document.getElementById("averageModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalSubtitle = document.getElementById("modalSubtitle");
+    const modalSolvesBody = document.getElementById("modalSolvesBody");
+
     let personResults = {};
     let currentDf = [];
     let orderedDf = [];
+    let sessionDetails = [];
     let yearlyChart = null;
     let dataLoaded = false;
 
@@ -707,6 +839,19 @@
       500: 25,
       1000: 50
     };
+
+    const FILAS_SESION = [
+      { key: "single", label: "Tiempo", n: 1, trim: 0 },
+      { key: "mo3", label: "mo3", n: 3, trim: 0 },
+      { key: "ao5", label: "ao5", n: 5, trim: 1 },
+      { key: "ao12", label: "ao12", n: 12, trim: 1 },
+      { key: "ao25", label: "ao25", n: 25, trim: 1 },
+      { key: "ao50", label: "ao50", n: 50, trim: 3 },
+      { key: "ao100", label: "ao100", n: 100, trim: 5 },
+      { key: "ao200", label: "ao200", n: 200, trim: 10 },
+      { key: "ao500", label: "ao500", n: 500, trim: 25 },
+      { key: "ao1000", label: "ao1000", n: 1000, trim: 50 }
+    ];
 
     function showHub() {
       if (!dataLoaded) return;
@@ -793,55 +938,174 @@
       });
     }
 
-    function formatTiempo(val) {
-      if (val === null || val === undefined) return "—";
-      if (val === Infinity) return "DNF";
-      return val.toFixed(2);
+    function getTrimmedIndices(ventana, trim) {
+      const trimmed = new Set();
+      if (trim <= 0 || ventana.length <= trim * 2) return trimmed;
+      const indexed = ventana.map((row, idx) => ({
+        idx,
+        val: row.tiempos === null ? Infinity : row.tiempos
+      }));
+      indexed.sort((a, b) => a.val - b.val);
+      for (let k = 0; k < trim; k++) {
+        trimmed.add(indexed[k].idx);
+        trimmed.add(indexed[indexed.length - 1 - k].idx);
+      }
+      return trimmed;
     }
 
-    function calcularMediaCsTimer(tiemposInf, n) {
-      if (tiemposInf.length < n) return null;
-      const ventana = tiemposInf.slice(0, n).sort((a, b) => a - b);
-      const k = CORTES_CSTIMER[n] ?? Math.max(1, Math.ceil(n * 0.05));
-      const centro = ventana.slice(k, n - k);
+    function computeWindowValue(ventana, trim) {
+      const vals = ventana.map((r) => (r.tiempos === null ? Infinity : r.tiempos));
+      if (trim === 0) {
+        if (vals.some((v) => !Number.isFinite(v))) return Infinity;
+        return Number((vals.reduce((acc, v) => acc + v, 0) / vals.length).toFixed(2));
+      }
+      const sorted = [...vals].sort((a, b) => a - b);
+      const centro = sorted.slice(trim, vals.length - trim);
       if (centro.some((v) => !Number.isFinite(v))) return Infinity;
-      const suma = centro.reduce((acc, v) => acc + v, 0);
-      return Number((suma / centro.length).toFixed(2));
+      return Number((centro.reduce((acc, v) => acc + v, 0) / centro.length).toFixed(2));
     }
 
-    function calcularMo3(tiemposInf) {
-      if (tiemposInf.length < 3) return null;
-      const ventana = tiemposInf.slice(0, 3);
-      if (ventana.some((v) => !Number.isFinite(v))) return Infinity;
-      return Number(((ventana[0] + ventana[1] + ventana[2]) / 3).toFixed(2));
+    function calcularSesionCompleta(dfOrd) {
+      const vals = dfOrd.map((r) => (r.tiempos === null ? Infinity : r.tiempos));
+
+      return FILAS_SESION.map((fila) => {
+        const { key, label, n, trim } = fila;
+        if (vals.length < n) {
+          return {
+            key,
+            label,
+            n,
+            trim,
+            actualText: "—",
+            actualWindow: null,
+            mejorText: "—",
+            mejorWindow: null
+          };
+        }
+
+        // Actual (última ventana de tamaño n, al principio de dfOrd)
+        const actualRows = dfOrd.slice(0, n);
+        const actualVal = computeWindowValue(actualRows, trim);
+        const actualText = actualVal === Infinity ? "DNF" : actualVal.toFixed(2);
+        const actualWindow = {
+          modeLabel: "Actual",
+          valueText: actualText,
+          rows: actualRows,
+          trimmedIndices: getTrimmedIndices(actualRows, trim)
+        };
+
+        // Mejor (rolling average sobre todo dfOrd)
+        let bestVal = Infinity;
+        let bestEndIdx = -1;
+        let hasAnyDnf = false;
+
+        for (let i = n - 1; i < dfOrd.length; i++) {
+          const winRows = dfOrd.slice(i - n + 1, i + 1);
+          const winVal = computeWindowValue(winRows, trim);
+          if (winVal === Infinity) hasAnyDnf = true;
+          if (Number.isFinite(winVal) && winVal < bestVal) {
+            bestVal = winVal;
+            bestEndIdx = i;
+          }
+        }
+
+        let mejorText = "—";
+        let mejorWindow = null;
+
+        if (bestEndIdx !== -1) {
+          const bestRows = dfOrd.slice(bestEndIdx - n + 1, bestEndIdx + 1);
+          mejorText = bestVal.toFixed(2);
+          mejorWindow = {
+            modeLabel: "Mejor",
+            valueText: mejorText,
+            rows: bestRows,
+            trimmedIndices: getTrimmedIndices(bestRows, trim)
+          };
+        } else if (hasAnyDnf) {
+          mejorText = "DNF";
+        }
+
+        return {
+          key,
+          label,
+          n,
+          trim,
+          actualText,
+          actualWindow,
+          mejorText,
+          mejorWindow
+        };
+      });
+    }
+
+    function abrirModalDetalle(fila, winObj) {
+      if (!winObj || !winObj.rows?.length) return;
+
+      const unit = fila.n === 1 ? "solve" : "solves";
+      const trimNote = fila.trim > 0
+        ? ` · recorte de ${fila.trim} mejor y ${fila.trim} peor por lado`
+        : "";
+
+      modalTitle.textContent = `${winObj.modeLabel} ${fila.label}: ${winObj.valueText} s`;
+      modalSubtitle.textContent = `${fila.n} ${unit}${trimNote}`;
+
+      modalSolvesBody.innerHTML = winObj.rows
+        .map((row, idx) => {
+          const isTrimmed = winObj.trimmedIndices.has(idx);
+          const tiempoTexto = row.tiempos === null ? "DNF / DNS" : row.tiempos.toFixed(2);
+          const estadoHtml = fila.trim === 0
+            ? `<span class="counted-tag">Cuenta</span>`
+            : (isTrimmed
+              ? `<span class="trimmed-tag">Descartado</span>`
+              : `<span class="counted-tag">Cuenta</span>`);
+
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${row.competición}</td>
+              <td>${row.ronda || "—"}</td>
+              <td>${row.n_solve}</td>
+              <td>${tiempoTexto}</td>
+              <td>${estadoHtml}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      averageModal.classList.add("open");
     }
 
     function renderSesionOficial(dfOrd) {
-      const tiemposInf = dfOrd.map((r) => (r.tiempos === null ? Infinity : r.tiempos));
-      const singleActual = tiemposInf.length > 0 ? tiemposInf[0] : null;
+      sessionDetails = calcularSesionCompleta(dfOrd);
 
-      const filas = [
-        { label: "Tiempo", actual: singleActual },
-        { label: "mo3", actual: calcularMo3(tiemposInf) },
-        { label: "ao5", actual: calcularMediaCsTimer(tiemposInf, 5) },
-        { label: "ao12", actual: calcularMediaCsTimer(tiemposInf, 12) },
-        { label: "ao25", actual: calcularMediaCsTimer(tiemposInf, 25) },
-        { label: "ao50", actual: calcularMediaCsTimer(tiemposInf, 50) },
-        { label: "ao100", actual: calcularMediaCsTimer(tiemposInf, 100) },
-        { label: "ao200", actual: calcularMediaCsTimer(tiemposInf, 200) },
-        { label: "ao500", actual: calcularMediaCsTimer(tiemposInf, 500) },
-        { label: "ao1000", actual: calcularMediaCsTimer(tiemposInf, 1000) }
-      ];
-
-      csTimerBody.innerHTML = filas
-        .map((f) => `
-          <tr>
-            <td>${f.label}</td>
-            <td>${formatTiempo(f.actual)}</td>
-            <td class="muted-cell">—</td>
-          </tr>
-        `)
+      csTimerBody.innerHTML = sessionDetails
+        .map((fila, idx) => {
+          const actualClickable = Boolean(fila.actualWindow);
+          const mejorClickable = Boolean(fila.mejorWindow);
+          return `
+            <tr>
+              <td>${fila.label}</td>
+              <td class="${actualClickable ? "time-cell" : "muted-cell"}" ${actualClickable ? `data-row="${idx}" data-col="actual"` : ""}>
+                ${fila.actualText}
+              </td>
+              <td class="${mejorClickable ? "time-cell" : "muted-cell"}" ${mejorClickable ? `data-row="${idx}" data-col="mejor"` : ""}>
+                ${fila.mejorText}
+              </td>
+            </tr>
+          `;
+        })
         .join("");
+
+      csTimerBody.querySelectorAll(".time-cell").forEach((cell) => {
+        cell.addEventListener("click", () => {
+          const rowIdx = Number(cell.dataset.row);
+          const col = cell.dataset.col;
+          const fila = sessionDetails[rowIdx];
+          if (!fila) return;
+          const winObj = col === "actual" ? fila.actualWindow : fila.mejorWindow;
+          abrirModalDetalle(fila, winObj);
+        });
+      });
     }
 
     function renderYearlyView(df) {
@@ -1003,6 +1267,11 @@
         statusText.textContent = `Error: ${err.message}`;
       }
     }
+
+    closeModalBtn.addEventListener("click", () => averageModal.classList.remove("open"));
+    averageModal.addEventListener("click", (e) => {
+      if (e.target === averageModal) averageModal.classList.remove("open");
+    });
 
     searchBtn.addEventListener("click", cargarCompetidor);
     queryInput.addEventListener("keydown", (e) => {
