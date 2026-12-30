@@ -3,1333 +3,900 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WCA Analytics — Análisis principal</title>
+  <title>WCA Speedcubing Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #09090b;
-      --card: #121216;
-      --card-2: #18181f;
+      --bg: #08080a;
+      --panel: #121216;
+      --panel-2: #18181e;
+      --panel-hover: #202028;
       --gold: #d4af37;
       --gold-bright: #f5d77f;
       --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --border: rgba(212, 175, 55, 0.28);
+      --muted: #9ca3af;
+      --border: rgba(212, 175, 55, 0.24);
     }
 
     * {
       box-sizing: border-box;
     }
 
-    html {
-      -webkit-text-size-adjust: 100%;
-    }
-
     body {
       margin: 0;
-      padding: 28px 16px 64px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1b1608 0%, var(--bg) 48%);
+      padding: 32px 20px 72px;
+      font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(ellipse 80% 42% at 50% 0%, rgba(168, 126, 18, 0.2) 0%, var(--bg) 68%);
       color: var(--text);
-      overflow-x: hidden;
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 1140px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
     header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
 
     h1 {
       margin: 0 0 8px;
-      font-size: clamp(1.5rem, 4.5vw, 2rem);
-      letter-spacing: 0.04em;
+      font-size: clamp(1.75rem, 4vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
       color: var(--gold-bright);
     }
 
     .subtitle {
       margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.98rem;
+      color: #d1d5db;
     }
 
+    /* Paneles */
     .panel {
-      background: var(--card);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      border-radius: 18px;
+      padding: 22px 26px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
     }
 
+    .panel + .panel {
+      margin-top: 22px;
+    }
+
+    /* Buscador */
     .controls-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr auto;
-      gap: 12px;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
       align-items: end;
+    }
+
+    .controls-grid.has-event {
+      grid-template-columns: 2fr 1fr auto;
     }
 
     label {
       display: block;
-      font-size: 0.8rem;
-      color: var(--gold);
-      margin-bottom: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 8px;
     }
 
     input, select {
       width: 100%;
-      min-height: 44px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
+      height: 48px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      background: var(--panel-2);
       color: var(--text);
-      font-size: 16px;
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.96rem;
       outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    input::placeholder {
+      color: #6b7280;
     }
 
     input:focus, select:focus {
       border-color: var(--gold-bright);
     }
 
-    button {
-      min-height: 44px;
-      padding: 10px 18px;
-      border-radius: 10px;
+    .btn-primary {
+      height: 48px;
+      padding: 0 26px;
+      border-radius: 12px;
       border: none;
-      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
-      color: #111;
+      background: linear-gradient(135deg, #c9a227, var(--gold-bright));
+      color: #111113;
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.95rem;
       white-space: nowrap;
-      touch-action: manipulation;
+      transition: filter 0.18s ease;
     }
 
-    button:hover:not(:disabled) {
+    .btn-primary:hover {
       filter: brightness(1.06);
     }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-ghost {
-      background: var(--card-2);
-      color: var(--gold-bright);
+    .btn-back {
+      height: auto;
+      padding: 8px 16px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      background: var(--panel-2);
+      color: var(--gold-bright);
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
 
-    .btn-ghost:hover:not(:disabled) {
+    .btn-back:hover {
       background: rgba(212, 175, 55, 0.14);
-      filter: none;
+      border-color: var(--gold);
     }
 
     .status {
       margin-top: 12px;
       font-size: 0.9rem;
       color: var(--muted);
-      word-break: break-word;
     }
 
-    .section-title {
+    /* Hub de navegación por cuadraditos */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .hub-card {
+      width: 100%;
+      height: auto;
+      min-height: 165px;
+      padding: 28px 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      font-family: "Montserrat", sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .hub-card:hover {
+      background: var(--panel-hover);
+      border-color: var(--gold-bright);
+      transform: translateY(-3px);
+    }
+
+    .hub-icon {
+      font-size: 2rem;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .hub-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .hub-desc {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: var(--muted);
+      max-width: 280px;
+    }
+
+    /* Secciones de detalle */
+    .section-topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin: 0 0 18px;
-      padding-bottom: 10px;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
       border-bottom: 1px solid var(--border);
     }
 
-    .section-title h2 {
+    .section-header h2 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.28rem;
+      font-weight: 700;
       color: var(--gold-bright);
     }
 
     .badge {
       font-size: 0.82rem;
-      color: var(--gold);
+      font-weight: 600;
+      color: var(--gold-bright);
       background: rgba(212, 175, 55, 0.12);
       border: 1px solid var(--border);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 46px 18px;
-      color: var(--muted);
-      border: 1px dashed var(--border);
+    .chart-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(212, 175, 55, 0.18);
       border-radius: 14px;
-      background: rgba(24, 24, 31, 0.55);
+      padding: 18px;
+      margin-bottom: 20px;
     }
 
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .kpi {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      min-width: 0;
-    }
-
-    .kpi .k-label {
-      font-size: 0.76rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .kpi .k-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--gold-bright);
-      margin-top: 4px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .actions-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
+    .chart-wrap {
+      position: relative;
+      height: 360px;
     }
 
     .table-wrap {
-      max-height: 460px;
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 14px;
       overflow: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      position: relative;
+      max-height: 420px;
+      background: var(--panel-2);
     }
 
     table {
       width: 100%;
-      min-width: 580px;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
 
     thead th {
       position: sticky;
       top: 0;
-      z-index: 2;
-      background: #1b1911;
+      background: #1d190e;
       color: var(--gold-bright);
+      font-weight: 700;
       text-align: left;
-      padding: 0;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
     }
 
-    .th-inner {
-      display: flex;
-      align-items: stretch;
-      justify-content: space-between;
-    }
-
-    .col-btn {
-      flex: 1;
-      min-height: 44px;
-      background: transparent;
-      color: var(--gold-bright);
-      border: none;
-      border-radius: 0;
-      padding: 11px 10px 11px 14px;
-      text-align: left;
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-
-    .col-btn:hover {
-      background: rgba(212, 175, 55, 0.14);
-      filter: none;
-    }
-
-    .col-btn.active {
-      background: rgba(212, 175, 55, 0.24);
-      color: #fff3c4;
-      box-shadow: inset 0 -2px 0 var(--gold-bright);
-    }
-
-    .filter-arrow-btn {
-      min-width: 42px;
-      min-height: 44px;
-      background: transparent;
-      color: var(--gold);
-      border: none;
-      border-left: 1px solid rgba(212, 175, 55, 0.18);
-      border-radius: 0;
-      padding: 0 11px;
-      font-size: 0.9rem;
-    }
-
-    .filter-arrow-btn:hover,
-    .filter-arrow-btn.filtered {
-      background: rgba(212, 175, 55, 0.28);
-      color: #fff3c4;
-      filter: none;
-    }
-
-    .th-static {
-      display: flex;
-      align-items: center;
-      min-height: 44px;
-      padding: 11px 14px;
-      color: var(--gold-bright);
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-
     tbody td {
-      padding: 10px 14px;
+      padding: 11px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     tbody tr:hover {
-      background: rgba(212, 175, 55, 0.08);
+      background: rgba(212, 175, 55, 0.07);
     }
 
-    .filter-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 45;
-      background: rgba(0, 0, 0, 0.55);
-    }
-
-    .filter-backdrop.open {
-      display: block;
-    }
-
-    .filter-dropdown {
-      position: fixed;
-      z-index: 50;
-      width: 300px;
-      max-width: calc(100vw - 24px);
-      max-height: 360px;
-      display: none;
-      flex-direction: column;
-      background: #14141a;
-      border: 1px solid var(--gold);
-      border-radius: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+    /* Tabla estilo csTimer para Sesión oficial */
+    .cstimer-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--panel-2);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 14px;
       overflow: hidden;
     }
 
-    .filter-dropdown.open {
-      display: flex;
-    }
-
-    .dropdown-search {
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .dropdown-search input {
-      min-height: 40px;
-      padding: 8px 10px;
-      font-size: 16px;
-    }
-
-    .dropdown-actions {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .dropdown-actions button {
-      flex: 1;
-      min-height: 38px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 8px;
-    }
-
-    .dropdown-list {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .dropdown-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 42px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      color: var(--text);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .dropdown-option:hover {
-      background: rgba(212, 175, 55, 0.16);
-      color: var(--gold-bright);
-    }
-
-    .dropdown-option input[type="checkbox"] {
-      flex: 0 0 auto;
-      width: 20px;
-      height: 20px;
-      min-height: 20px;
-      margin: 0;
-      padding: 0;
-      accent-color: var(--gold-bright);
-      cursor: pointer;
-    }
-
-    .chart-box {
-      margin-top: 20px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .chart-header h3 {
-      margin: 0;
-      font-size: 1.05rem;
-      color: var(--gold-bright);
-    }
-
-    .chart-wrap {
-      position: relative;
-      height: 340px;
-    }
-
-    .summary-table {
-      min-width: 100%;
-    }
-
-    @media (max-width: 720px) {
-      body {
-        padding: 16px 10px 44px;
-      }
-
-      .panel {
-        padding: 16px 14px;
-        border-radius: 14px;
-      }
-
-      .controls-grid {
-        grid-template-columns: 1fr;
-      }
-
-      #loadBtn {
-        width: 100%;
-      }
-
-      .kpi-row {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .kpi {
-        padding: 10px 10px;
-      }
-
-      .kpi .k-label {
-        font-size: 0.66rem;
-        letter-spacing: 0.02em;
-      }
-
-      .kpi .k-value {
-        font-size: 1.1rem;
-      }
-
-      .actions-right {
-        width: 100%;
-        margin-left: 0;
-      }
-
-      .actions-right button {
-        flex: 1;
-      }
-
-      .table-wrap {
-        max-height: 360px;
-      }
-
-      table {
-        font-size: 0.84rem;
-      }
-
-      tbody td,
-      .th-static,
-      .col-btn {
-        padding-left: 10px;
-        padding-right: 10px;
-      }
-
-      .chart-wrap {
-        height: 250px;
-      }
-
-      /* En móvil el desplegable se comporta como hoja inferior cómoda */
-      .filter-dropdown {
-        left: 10px !important;
-        right: 10px !important;
-        top: auto !important;
-        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-        width: auto;
-        max-width: none;
-        max-height: 72vh;
-        border-radius: 18px;
-      }
-
-      .filter-trigger-btn {
-        min-height: 48px;
-        padding: 12px 14px;
-        font-size: 0.94rem;
-      }
-
-      .df-accordion-toggle {
-        min-height: 50px;
-        padding: 14px 16px;
-      }
-
-      .best-comp-note {
-        font-size: 0.88rem;
-        padding: 10px 12px;
-      }
-
-      .chart-header {
-        align-items: flex-start;
-      }
-
-      .chart-header h3 {
-        font-size: 1rem;
-      }
-    }
-  
-    .controls-grid.no-event {
-      grid-template-columns: 2fr auto;
-    }
-
-    .filter-bar {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 720px) {
-      .controls-grid.no-event {
-        grid-template-columns: 1fr;
-      }
-
-      .filter-bar {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .filter-trigger-btn {
+    .cstimer-table {
       width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--card-2);
-      color: var(--gold-bright);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      font-size: 0.9rem;
+      border-collapse: collapse;
+      font-size: 1.02rem;
+    }
+
+    .cstimer-table thead th {
+      position: static;
+      text-align: center;
       font-weight: 700;
-    }
-
-    .filter-trigger-btn:hover,
-    .filter-trigger-btn.filtered {
-      background: rgba(212, 175, 55, 0.22);
-      border-color: var(--gold-bright);
-      color: #fff3c4;
-      filter: none;
-    }
-
-    .df-accordion {
-      margin-top: 18px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--card-2);
-      overflow: hidden;
-    }
-
-    .df-accordion-toggle {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #1b1911;
+      padding: 14px 16px;
+      background: #1d190e;
       color: var(--gold-bright);
-      border: none;
-      border-radius: 0;
-      padding: 13px 16px;
-      font-size: 0.98rem;
-      font-weight: 700;
+    }
+
+    .cstimer-table thead th:first-child {
       text-align: left;
     }
 
-    .df-accordion-toggle:hover {
+    .cstimer-table tbody td {
+      text-align: center;
+      padding: 12px 16px;
+      font-weight: 500;
+      color: #e5e7eb;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cstimer-table tbody td:first-child {
+      text-align: left;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cstimer-table tbody td.muted-cell {
+      color: #6b7280;
+    }
+
+    .cstimer-note {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    /* Acordeón */
+    .accordion {
+      margin-top: 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--panel-2);
+    }
+
+    .accordion-btn {
+      width: 100%;
+      height: auto;
+      padding: 15px 18px;
+      border-radius: 0;
+      border: none;
+      background: #1d190e;
+      color: var(--gold-bright);
+      font-family: "Montserrat", sans-serif;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .accordion-btn:hover {
       background: rgba(212, 175, 55, 0.2);
-      filter: none;
     }
 
-    .df-accordion-body {
+    .accordion-body {
       display: none;
-      padding: 14px;
+      padding: 16px;
     }
 
-    .df-accordion.open .df-accordion-body {
+    .accordion.open .accordion-body {
       display: block;
     }
 
-  
-    .best-comp-note {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(146, 108, 12, 0.16);
-      border: 1px solid rgba(184, 134, 11, 0.55);
-      color: #f5d77f;
-      font-size: 0.92rem;
-      display: none;
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
+    .filter-row label {
+      margin: 0;
+    }
+
+    .filter-row select {
+      width: auto;
+      min-width: 190px;
+      height: 42px;
+    }
+
+    @media (max-width: 720px) {
+      .controls-grid,
+      .controls-grid.has-event {
+        grid-template-columns: 1fr;
+      }
+      .btn-primary { width: 100%; }
+      .chart-wrap { height: 260px; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>WCA Speedcubing Analytics</h1>
-      <p class="subtitle">Introduce un WCA ID o nombre para cargar el DataFrame y los gráficos de agrupación</p>
+      <p class="subtitle">Introduce un WCA ID o nombre para explorar sus estadísticas oficiales</p>
     </header>
 
+    <!-- Buscador -->
     <section class="panel">
-      <div class="controls-grid no-event" id="controlsGrid">
+      <div class="controls-grid" id="controlsGrid">
         <div>
           <label for="queryInput">Nombre o WCA ID</label>
-          <input id="queryInput" type="text" value="" placeholder="Ej. Nuria Soria o 2015GONZ08" />
+          <input id="queryInput" type="text" placeholder="Ej. Biel Salmons o 2015GONZ08" autocomplete="off" />
         </div>
-        <div id="eventFieldWrap" style="display: none;">
+        <div id="eventWrap" style="display: none;">
           <label for="eventSelect">Categoría</label>
-          <select id="eventSelect" disabled>
-            <option value="">Selecciona un competidor</option>
-          </select>
+          <select id="eventSelect"></select>
         </div>
-        <button id="loadBtn" type="button">Buscar</button>
+        <button id="searchBtn" class="btn-primary" type="button">Buscar</button>
       </div>
       <div id="statusText" class="status">Esperando un WCA ID o nombre.</div>
     </section>
 
-    <section class="panel">
-      <div class="section-title">
-        <h2>Análisis principal</h2>
-        <span class="badge" id="competitorBadge">Sin competidor</span>
+    <!-- Cuadraditos de navegación (se muestran solo tras buscar) -->
+    <nav class="hub-grid" id="hubNav" style="display: none;" aria-label="Apartados de estadísticas">
+      <button type="button" class="hub-card" data-section="evolucion">
+        <span class="hub-icon">📈</span>
+        <span class="hub-title">Evolución de la media anual</span>
+        <span class="hub-desc">Gráfico por años, tabla resumen y DataFrame completo</span>
+      </button>
+      <button type="button" class="hub-card" data-section="sesion">
+        <span class="hub-icon">⏱️</span>
+        <span class="hub-title">Sesión oficial</span>
+        <span class="hub-desc">Medias actuales estilo csTimer (ao5 – ao1000)</span>
+      </button>
+    </nav>
+
+    <!-- Apartado 1: Evolución de la media anual -->
+    <section class="panel" id="section-evolucion" style="display: none;">
+      <div class="section-topbar">
+        <button type="button" class="btn-back" data-back>← Volver a apartados</button>
+        <span class="badge" id="badgeEvolucion">—</span>
+      </div>
+      <div class="section-header">
+        <h2>Evolución de la media anual</h2>
       </div>
 
-      <div id="emptyState" class="empty-state">
-        Aún no hay datos cargados. Escribe un nombre o WCA ID arriba y pulsa <strong>Buscar</strong>.
+      <div class="chart-card">
+        <div class="chart-wrap">
+          <canvas id="yearlyChart"></canvas>
+        </div>
       </div>
 
-      <div id="workspace" style="display: none;">
-        <div class="kpi-row">
-          <div class="kpi">
-            <div class="k-label">Media general válida</div>
-            <div class="k-value" id="kpiMedia">—</div>
-          </div>
-          <div class="kpi">
-            <div class="k-label">Solves mostradas</div>
-            <div class="k-value" id="kpiCount">0</div>
-          </div>
-          <div class="kpi">
-            <div class="k-label">Agrupación activa</div>
-            <div class="k-value" id="kpiGroup">Año</div>
-          </div>
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Año</th>
+              <th>Media (s)</th>
+              <th>Solves válidas</th>
+            </tr>
+          </thead>
+          <tbody id="yearlyTableBody"></tbody>
+        </table>
+      </div>
 
-        <div class="filter-bar">
-          <button class="filter-trigger-btn filter-arrow-btn" type="button" data-filter-col="Año">
-            <span id="filterLabelYear">Año</span>
-            <span>▾</span>
-          </button>
-          <button class="filter-trigger-btn filter-arrow-btn" type="button" data-filter-col="ronda">
-            <span id="filterLabelRound">Ronda</span>
-            <span>▾</span>
-          </button>
-          <button class="filter-trigger-btn filter-arrow-btn" type="button" data-filter-col="competicion">
-            <span id="filterLabelComp">Competiciones</span>
-            <span>▾</span>
-          </button>
-        </div>
-
-        <div class="toolbar">
-          <div class="actions-right">
-            <button class="btn-ghost" id="clearFiltersBtn" type="button" style="display: none;">
-              Limpiar filtros
-            </button>
-            <button id="downloadCsvBtn" type="button">Descargar DataFrame (CSV)</button>
+      <div class="accordion" id="fullDfAccordion">
+        <button class="accordion-btn" id="accordionToggle" type="button" aria-expanded="false">
+          <span>DataFrame completo (todos los tiempos)</span>
+          <span id="accordionArrow">▾</span>
+        </button>
+        <div class="accordion-body">
+          <div class="filter-row">
+            <label for="yearFilter">Filtrar por año</label>
+            <select id="yearFilter">
+              <option value="">Todos los años</option>
+            </select>
           </div>
-        </div>
-
-        <div class="chart-box" style="margin-top: 0;">
-          <div class="chart-header">
-            <h3 id="groupChartTitle">Media por Año</h3>
-            <span class="badge" id="totalSolvesBadge">Total solves: 0</span>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="groupChart"></canvas>
-          </div>
-          <div class="best-comp-note" id="bestCompNote"></div>
-          <div class="table-wrap" style="margin-top: 16px; max-height: 260px;">
-            <table class="summary-table">
+          <div class="table-wrap">
+            <table>
               <thead>
                 <tr>
-                  <th><span class="th-static" id="summaryColLabel">Año</span></th>
-                  <th><span class="th-static">Media (s)</span></th>
-                  <th><span class="th-static">Solves válidas</span></th>
+                  <th>competición</th>
+                  <th>tiempos</th>
+                  <th>ronda</th>
+                  <th>Año</th>
                 </tr>
               </thead>
-              <tbody id="summaryTableBody"></tbody>
+              <tbody id="fullDfBody"></tbody>
             </table>
-          </div>
-        </div>
-
-        <div class="df-accordion" id="dfAccordion">
-          <button class="df-accordion-toggle" id="dfAccordionToggle" type="button" aria-expanded="false">
-            <span>DataFrame completo</span>
-            <span id="dfAccordionArrow">▾</span>
-          </button>
-          <div class="df-accordion-body">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th style="width: 64px;"><span class="th-static">#</span></th>
-                    <th>
-                      <div class="th-inner">
-                        <button class="col-btn" type="button" data-group="competicion">competición</button>
-                        <button class="filter-arrow-btn" type="button" data-filter-col="competicion" title="Filtrar competición">▾</button>
-                      </div>
-                    </th>
-                    <th>
-                      <div class="th-inner">
-                        <button class="col-btn" type="button" data-group="ronda">ronda</button>
-                        <button class="filter-arrow-btn" type="button" data-filter-col="ronda" title="Filtrar ronda">▾</button>
-                      </div>
-                    </th>
-                    <th>
-                      <div class="th-inner">
-                        <button class="col-btn active" type="button" data-group="Año">Año</button>
-                        <button class="filter-arrow-btn" type="button" data-filter-col="Año" title="Filtrar Año">▾</button>
-                      </div>
-                    </th>
-                    <th><span class="th-static">tiempos</span></th>
-                  </tr>
-                </thead>
-                <tbody id="solvesTableBody"></tbody>
-              </table>
-            </div>
           </div>
         </div>
       </div>
     </section>
-  </div>
 
-  <!-- Desplegable multiselección anclado a la flechita de cada columna -->
-  <div class="filter-backdrop" id="filterBackdrop"></div>
-  <div class="filter-dropdown" id="filterDropdown" role="menu">
-    <div class="dropdown-search">
-      <input id="dropdownSearchInput" type="text" placeholder="Buscar opción..." />
-    </div>
-    <div class="dropdown-actions">
-      <button class="btn-ghost" id="selectAllBtn" type="button">Seleccionar todo</button>
-      <button class="btn-ghost" id="clearColBtn" type="button">Vaciar</button>
-    </div>
-    <div class="dropdown-list" id="dropdownList"></div>
+    <!-- Apartado 2: Sesión oficial (estilo csTimer) -->
+    <section class="panel" id="section-sesion" style="display: none;">
+      <div class="section-topbar">
+        <button type="button" class="btn-back" data-back>← Volver a apartados</button>
+        <span class="badge" id="badgeSesion">—</span>
+      </div>
+      <div class="section-header">
+        <h2>Sesión oficial</h2>
+      </div>
+
+      <div class="cstimer-wrap">
+        <table class="cstimer-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Actual</th>
+              <th>Mejor</th>
+            </tr>
+          </thead>
+          <tbody id="csTimerBody"></tbody>
+        </table>
+      </div>
+      <p class="cstimer-note">
+        Los DNF/DNS se tratan como el peor tiempo posible (∞). La columna <strong>Mejor</strong> se añadirá próximamente.
+      </p>
+    </section>
   </div>
 
   <script>
     const queryInput = document.getElementById("queryInput");
+    const searchBtn = document.getElementById("searchBtn");
     const controlsGrid = document.getElementById("controlsGrid");
-    const eventFieldWrap = document.getElementById("eventFieldWrap");
+    const eventWrap = document.getElementById("eventWrap");
     const eventSelect = document.getElementById("eventSelect");
-    const dfAccordion = document.getElementById("dfAccordion");
-    const dfAccordionToggle = document.getElementById("dfAccordionToggle");
-    const dfAccordionArrow = document.getElementById("dfAccordionArrow");
-    const loadBtn = document.getElementById("loadBtn");
     const statusText = document.getElementById("statusText");
-    const competitorBadge = document.getElementById("competitorBadge");
-    const totalSolvesBadge = document.getElementById("totalSolvesBadge");
 
-    const emptyState = document.getElementById("emptyState");
-    const workspace = document.getElementById("workspace");
+    const hubNav = document.getElementById("hubNav");
+    const hubCards = document.querySelectorAll(".hub-card");
+    const backButtons = document.querySelectorAll("[data-back]");
 
-    const kpiMedia = document.getElementById("kpiMedia");
-    const kpiCount = document.getElementById("kpiCount");
-    const kpiGroup = document.getElementById("kpiGroup");
+    const sectionEvolucion = document.getElementById("section-evolucion");
+    const sectionSesion = document.getElementById("section-sesion");
+    const badgeEvolucion = document.getElementById("badgeEvolucion");
+    const badgeSesion = document.getElementById("badgeSesion");
 
-    const groupButtons = document.querySelectorAll(".col-btn[data-group]");
-    const filterArrowButtons = document.querySelectorAll(".filter-arrow-btn[data-filter-col]");
-    const clearFiltersBtn = document.getElementById("clearFiltersBtn");
-    const downloadCsvBtn = document.getElementById("downloadCsvBtn");
-    const solvesTableBody = document.getElementById("solvesTableBody");
+    const yearlyTableBody = document.getElementById("yearlyTableBody");
+    const accordion = document.getElementById("fullDfAccordion");
+    const accordionToggle = document.getElementById("accordionToggle");
+    const accordionArrow = document.getElementById("accordionArrow");
+    const yearFilter = document.getElementById("yearFilter");
+    const fullDfBody = document.getElementById("fullDfBody");
+    const csTimerBody = document.getElementById("csTimerBody");
 
-    const filterBackdrop = document.getElementById("filterBackdrop");
-    const filterDropdown = document.getElementById("filterDropdown");
-    const dropdownSearchInput = document.getElementById("dropdownSearchInput");
-    const dropdownList = document.getElementById("dropdownList");
-    const selectAllBtn = document.getElementById("selectAllBtn");
-    const clearColBtn = document.getElementById("clearColBtn");
+    let personResults = {};
+    let currentDf = [];
+    let orderedDf = [];
+    let yearlyChart = null;
+    let dataLoaded = false;
 
-    const groupChartTitle = document.getElementById("groupChartTitle");
-    const bestCompNote = document.getElementById("bestCompNote");
-    const summaryColLabel = document.getElementById("summaryColLabel");
-    const summaryTableBody = document.getElementById("summaryTableBody");
-
-    let currentResults = null;
-    let currentPersonName = "competidor";
-    let currentWcaId = "";
-    let currentOrderedRows = [];
-    let currentFilteredRows = [];
-    let activeGroupBy = "Año";
-    let activeFilters = {
-      competicion: new Set(),
-      ronda: new Set(),
-      Año: new Set()
+    const CORTES_CSTIMER = {
+      5: 1,
+      12: 1,
+      25: 1,
+      50: 3,
+      100: 5,
+      200: 10,
+      500: 25,
+      1000: 50
     };
-    let openDropdownCol = null;
-    let groupChart = null;
 
-    async function resolveWcaId(rawQuery) {
-      const clean = rawQuery.trim();
-      if (!clean) throw new Error("Escribe un WCA ID o nombre.");
-      const upper = clean.toUpperCase();
-      if (/^\d{4}[A-Z]{4}\d{2}$/.test(upper)) {
-        return { wcaId: upper, name: upper };
-      }
-      const res = await fetch(
-        `https://www.worldcubeassociation.org/api/v0/search/persons?q=${encodeURIComponent(clean)}`
-      );
-      if (!res.ok) throw new Error("No se pudo buscar el competidor en la WCA.");
-      const data = await res.json();
-      const person = data.result?.[0];
-      if (!person) throw new Error("No se encontró ningún competidor con ese nombre.");
-      return { wcaId: person.wca_id, name: person.name };
+    function showHub() {
+      if (!dataLoaded) return;
+      hubNav.style.display = "grid";
+      sectionEvolucion.style.display = "none";
+      sectionSesion.style.display = "none";
     }
 
-    function buildOrderedRows(results, eventId) {
-      const rows = [];
+    function openSection(section) {
+      if (!dataLoaded) return;
+      hubNav.style.display = "none";
+      sectionEvolucion.style.display = section === "evolucion" ? "block" : "none";
+      sectionSesion.style.display = section === "sesion" ? "block" : "none";
+      if (section === "evolucion" && yearlyChart) {
+        yearlyChart.resize();
+      }
+    }
+
+    hubCards.forEach((card) => {
+      card.addEventListener("click", () => openSection(card.dataset.section));
+    });
+
+    backButtons.forEach((btn) => {
+      btn.addEventListener("click", showHub);
+    });
+
+    async function buscarId(nombre) {
+      const res = await fetch(
+        `https://www.worldcubeassociation.org/api/v0/search/persons?q=${encodeURIComponent(nombre)}`
+      );
+      if (!res.ok) throw new Error("No se pudo consultar la API de la WCA.");
+      const data = await res.json();
+      const persona = data.result?.[0];
+      if (!persona) throw new Error("Escribe un nombre válido.");
+      return { wcaId: persona.wca_id, nombre: persona.name };
+    }
+
+    function categoriasDisponibles(results) {
+      const set = new Set();
+      for (const evento of Object.values(results || {})) {
+        for (const categoria of Object.keys(evento || {})) {
+          set.add(categoria);
+        }
+      }
+      return Array.from(set).sort();
+    }
+
+    function convertirDataframe(results, categoria) {
+      const df = [];
       let idRonda = 0;
 
-      for (const [competicion, eventos] of Object.entries(results || {})) {
-        const rounds = eventos?.[eventId];
-        if (!Array.isArray(rounds)) continue;
+      for (const [competicion, evento] of Object.entries(results || {})) {
+        const rondas = evento?.[categoria];
+        if (!Array.isArray(rondas)) continue;
 
-        const yearMatch = competicion.slice(-4);
-        const year = /^\d{4}$/.test(yearMatch) ? Number(yearMatch) : null;
+        const yearRaw = competicion.slice(-4);
+        const año = /^\d{4}$/.test(yearRaw) ? Number(yearRaw) : null;
 
-        for (const roundObj of rounds) {
-          const solves = Array.isArray(roundObj.solves) ? roundObj.solves : [];
-          const roundRows = solves.map((rawSolve, idx) => {
-            const isValid = rawSolve > 0;
-            return {
-              competicion,
-              ronda: roundObj.round ?? "",
-              Año: year,
-              tiempos: isValid ? Number((rawSolve / 100).toFixed(2)) : null,
+        for (const rondaObj of rondas) {
+          const ronda = rondaObj.round ?? "";
+          const solves = Array.isArray(rondaObj.solves) ? rondaObj.solves : [];
+          solves.forEach((solucion, idx) => {
+            const segundos = solucion / 100;
+            const tiempos = (segundos === -0.01 || segundos === -0.02 || solucion <= 0) ? null : segundos;
+            df.push({
+              competición: competicion,
+              tiempos,
+              ronda,
+              Año: año,
               n_solve: idx + 1,
               id_ronda: idRonda
-            };
+            });
           });
-
-          roundRows.sort((a, b) => b.n_solve - a.n_solve);
-          rows.push(...roundRows);
           idRonda += 1;
         }
       }
-      return rows;
+      return df;
     }
 
-    function applyColumnFilters(rows) {
-      return rows.filter((r) => {
-        if (activeFilters.competicion.size && !activeFilters.competicion.has(r.competicion)) return false;
-        if (activeFilters.ronda.size && !activeFilters.ronda.has(r.ronda)) return false;
-        if (activeFilters.Año.size && !activeFilters.Año.has(String(r.Año))) return false;
-        return true;
+    function ordenarDf(df) {
+      return [...df].sort((a, b) => {
+        if (a.id_ronda !== b.id_ronda) return a.id_ronda - b.id_ronda;
+        return b.n_solve - a.n_solve;
       });
     }
 
-    function renderFilterChips() {
-      let totalSelected = 0;
-      filterArrowButtons.forEach((btn) => {
-        const col = btn.dataset.filterCol;
-        const count = activeFilters[col].size;
-        totalSelected += count;
-        btn.classList.toggle("filtered", count > 0);
-      });
-
-      const yearLabel = document.getElementById("filterLabelYear");
-      const roundLabel = document.getElementById("filterLabelRound");
-      const compLabel = document.getElementById("filterLabelComp");
-      if (yearLabel) yearLabel.textContent = activeFilters.Año.size ? `Año (${activeFilters.Año.size})` : "Año";
-      if (roundLabel) roundLabel.textContent = activeFilters.ronda.size ? `Ronda (${activeFilters.ronda.size})` : "Ronda";
-      if (compLabel) compLabel.textContent = activeFilters.competicion.size ? `Competiciones (${activeFilters.competicion.size})` : "Competiciones";
-
-      clearFiltersBtn.style.display = totalSelected > 0 ? "inline-flex" : "none";
+    function formatTiempo(val) {
+      if (val === null || val === undefined) return "—";
+      if (val === Infinity) return "DNF";
+      return val.toFixed(2);
     }
 
-    function renderGroupChartAndSummary(rows, groupKey) {
-      const grouped = new Map();
+    function calcularMediaCsTimer(tiemposInf, n) {
+      if (tiemposInf.length < n) return null;
+      const ventana = tiemposInf.slice(0, n).sort((a, b) => a - b);
+      const k = CORTES_CSTIMER[n] ?? Math.max(1, Math.ceil(n * 0.05));
+      const centro = ventana.slice(k, n - k);
+      if (centro.some((v) => !Number.isFinite(v))) return Infinity;
+      const suma = centro.reduce((acc, v) => acc + v, 0);
+      return Number((suma / centro.length).toFixed(2));
+    }
 
-      for (const r of rows) {
-        if (r.tiempos === null) continue;
-        const keyVal = r[groupKey];
-        if (keyVal === null || keyVal === undefined || keyVal === "") continue;
-        const key = String(keyVal);
-        if (!grouped.has(key)) grouped.set(key, []);
-        grouped.get(key).push(r.tiempos);
+    function calcularMo3(tiemposInf) {
+      if (tiemposInf.length < 3) return null;
+      const ventana = tiemposInf.slice(0, 3);
+      if (ventana.some((v) => !Number.isFinite(v))) return Infinity;
+      return Number(((ventana[0] + ventana[1] + ventana[2]) / 3).toFixed(2));
+    }
+
+    function renderSesionOficial(dfOrd) {
+      const tiemposInf = dfOrd.map((r) => (r.tiempos === null ? Infinity : r.tiempos));
+      const singleActual = tiemposInf.length > 0 ? tiemposInf[0] : null;
+
+      const filas = [
+        { label: "Tiempo", actual: singleActual },
+        { label: "mo3", actual: calcularMo3(tiemposInf) },
+        { label: "ao5", actual: calcularMediaCsTimer(tiemposInf, 5) },
+        { label: "ao12", actual: calcularMediaCsTimer(tiemposInf, 12) },
+        { label: "ao25", actual: calcularMediaCsTimer(tiemposInf, 25) },
+        { label: "ao50", actual: calcularMediaCsTimer(tiemposInf, 50) },
+        { label: "ao100", actual: calcularMediaCsTimer(tiemposInf, 100) },
+        { label: "ao200", actual: calcularMediaCsTimer(tiemposInf, 200) },
+        { label: "ao500", actual: calcularMediaCsTimer(tiemposInf, 500) },
+        { label: "ao1000", actual: calcularMediaCsTimer(tiemposInf, 1000) }
+      ];
+
+      csTimerBody.innerHTML = filas
+        .map((f) => `
+          <tr>
+            <td>${f.label}</td>
+            <td>${formatTiempo(f.actual)}</td>
+            <td class="muted-cell">—</td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function renderYearlyView(df) {
+      const grupos = new Map();
+      for (const fila of df) {
+        if (fila.tiempos === null || fila.Año === null) continue;
+        if (!grupos.has(fila.Año)) grupos.set(fila.Año, []);
+        grupos.get(fila.Año).push(fila.tiempos);
       }
 
-      let keys = Array.from(grouped.keys());
-      if (groupKey === "Año") {
-        keys.sort((a, b) => Number(a) - Number(b));
-      } else if (groupKey === "competicion") {
-        keys.reverse();
-      }
-
-      const averages = keys.map((k) => {
-        const arr = grouped.get(k);
-        return Number((arr.reduce((acc, v) => acc + v, 0) / arr.length).toFixed(2));
+      const años = Array.from(grupos.keys()).sort((a, b) => a - b);
+      const medias = años.map((año) => {
+        const vals = grupos.get(año);
+        return Number((vals.reduce((acc, v) => acc + v, 0) / vals.length).toFixed(2));
       });
 
-      const labelMap = {
-        Año: "Año",
-        ronda: "Tipo de ronda",
-        competicion: "Competición"
-      };
+      const ctx = document.getElementById("yearlyChart").getContext("2d");
+      if (yearlyChart) yearlyChart.destroy();
 
-      const readableLabel = labelMap[groupKey] || groupKey;
-      kpiGroup.textContent = readableLabel;
-      groupChartTitle.textContent = `Media por ${readableLabel}`;
-      summaryColLabel.textContent = readableLabel;
-
-      const isCategorical = groupKey !== "Año";
-      const hideCompetitionTicks = groupKey === "competicion";
-      const isCompetitionGroup = groupKey === "competicion";
-      const minAvg = averages.length ? Math.min(...averages) : null;
-
-      const barBackgrounds = averages.map((val) => {
-        if (!isCategorical) return "rgba(212, 175, 55, 0.18)";
-        if (isCompetitionGroup && minAvg !== null && val === minAvg) {
-          return "rgba(138, 98, 8, 0.98)";
-        }
-        return "rgba(212, 175, 55, 0.72)";
-      });
-
-      const barBorders = averages.map((val) => {
-        if (!isCategorical) return "#f5d77f";
-        if (isCompetitionGroup && minAvg !== null && val === minAvg) {
-          return "#b8860b";
-        }
-        return "#f5d77f";
-      });
-
-      const ctx = document.getElementById("groupChart").getContext("2d");
-      if (groupChart) groupChart.destroy();
-
-      groupChart = new Chart(ctx, {
-        type: isCategorical ? "bar" : "line",
+      yearlyChart = new Chart(ctx, {
+        type: "line",
         data: {
-          labels: keys,
+          labels: años,
           datasets: [{
-            data: averages,
-            borderColor: isCategorical ? barBorders : "#f5d77f",
-            backgroundColor: isCategorical ? barBackgrounds : "rgba(212, 175, 55, 0.18)",
-            borderWidth: isCategorical ? 1.5 : 2.5,
-            borderRadius: isCategorical ? 8 : 0,
+            label: "Media (s)",
+            data: medias,
+            borderColor: "#f5d77f",
+            backgroundColor: "rgba(212, 175, 55, 0.16)",
+            borderWidth: 2.5,
             pointBackgroundColor: "#d4af37",
             pointRadius: 4,
             tension: 0.25,
-            fill: !isCategorical
+            fill: true
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: {
-            padding: {
-              top: window.innerWidth <= 720 ? 6 : 10,
-              right: window.innerWidth <= 720 ? 4 : 10,
-              left: 0,
-              bottom: 0
-            }
-          },
           plugins: {
             legend: { display: false },
-            tooltip: {
-              callbacks: {
-                title: (items) => items[0]?.label ?? "",
-                label: (item) => {
-                  const val = Number(item.raw);
-                  const suffix = isCompetitionGroup && minAvg !== null && val === minAvg ? " (mejor resultado)" : "";
-                  return `Media: ${val.toFixed(2)} s${suffix}`;
-                }
-              }
+            title: {
+              display: true,
+              text: "Evolución de la media anual",
+              color: "#f5d77f",
+              font: { family: "Montserrat", size: 15, weight: "700" }
             }
           },
           scales: {
             x: {
-              display: !hideCompetitionTicks,
-              ticks: {
-                color: "#d4d4d8",
-                maxRotation: 0,
-                autoSkip: true
-              },
+              title: { display: true, text: "Año", color: "#d4af37", font: { family: "Montserrat", weight: "600" } },
+              ticks: { color: "#e5e7eb", font: { family: "Montserrat" } },
               grid: { color: "rgba(255,255,255,0.06)" }
             },
             y: {
-              ticks: { color: "#d4d4d8" },
+              title: { display: true, text: "Media (s)", color: "#d4af37", font: { family: "Montserrat", weight: "600" } },
+              ticks: { color: "#e5e7eb", font: { family: "Montserrat" } },
               grid: { color: "rgba(255,255,255,0.06)" }
             }
           }
         }
       });
 
-      summaryTableBody.innerHTML = keys.length
-        ? keys.map((k, i) => `
+      yearlyTableBody.innerHTML = años.length
+        ? años.map((año, i) => `
             <tr>
-              <td>${k}</td>
-              <td>${averages[i].toFixed(2)}</td>
-              <td>${grouped.get(k).length}</td>
+              <td>${año}</td>
+              <td>${medias[i].toFixed(2)}</td>
+              <td>${grupos.get(año).length}</td>
             </tr>
           `).join("")
-        : `<tr><td colspan="3" style="text-align:center; color: var(--muted);">Sin datos para agrupar.</td></tr>`;
+        : `<tr><td colspan="3" style="color: var(--muted);">Sin solves válidas para esta categoría.</td></tr>`;
 
-      if (isCompetitionGroup && minAvg !== null && keys.length) {
-        const bestComps = keys.filter((_, i) => averages[i] === minAvg);
-        bestCompNote.textContent = `La mejor competición del ${currentPersonName} en el periodo seleccionado fue ${bestComps.join(", ")}.`;
-        bestCompNote.style.display = "block";
-      } else {
-        bestCompNote.textContent = "";
-        bestCompNote.style.display = "none";
-      }
+      const añosDesc = [...años].sort((a, b) => b - a);
+      yearFilter.innerHTML = `<option value="">Todos los años</option>` +
+        añosDesc.map((a) => `<option value="${a}">${a}</option>`).join("");
+      yearFilter.value = "";
+
+      renderFullDfTable("");
     }
 
-    function renderView() {
-      if (!currentOrderedRows.length) return;
+    function renderFullDfTable(selectedYear) {
+      const filas = currentDf.filter((r) => {
+        if (!selectedYear) return true;
+        return String(r.Año) === selectedYear;
+      });
 
-      const validRows = currentOrderedRows.filter((r) => r.tiempos !== null);
-      currentFilteredRows = applyColumnFilters(validRows);
-
-      const avg = currentFilteredRows.length
-        ? (currentFilteredRows.reduce((sum, r) => sum + r.tiempos, 0) / currentFilteredRows.length).toFixed(2)
-        : "—";
-
-      kpiMedia.textContent = avg === "—" ? "—" : `${avg} s`;
-      kpiCount.textContent = String(currentFilteredRows.length);
-
-      renderFilterChips();
-
-      solvesTableBody.innerHTML = currentFilteredRows.length
-        ? currentFilteredRows.map((r, i) => `
+      fullDfBody.innerHTML = filas.length
+        ? filas.map((r) => `
             <tr>
-              <td>${i + 1}</td>
-              <td>${r.competicion}</td>
+              <td>${r.competición}</td>
+              <td>${r.tiempos === null ? "DNF / DNS" : r.tiempos.toFixed(2)}</td>
               <td>${r.ronda}</td>
               <td>${r.Año ?? "—"}</td>
-              <td>${r.tiempos.toFixed(2)}</td>
             </tr>
           `).join("")
-        : `<tr><td colspan="5" style="text-align:center; color: var(--muted);">No hay filas que coincidan con los filtros seleccionados.</td></tr>`;
-
-      let chartGroup = activeGroupBy;
-      if (activeFilters.competicion.size > 0) {
-        chartGroup = "competicion";
-      } else if (activeFilters.ronda.size > 0) {
-        chartGroup = "ronda";
-      } else if (activeFilters.Año.size > 0) {
-        chartGroup = "Año";
-      }
-      groupButtons.forEach((b) => b.classList.toggle("active", b.dataset.group === chartGroup));
-      renderGroupChartAndSummary(currentFilteredRows, chartGroup);
+        : `<tr><td colspan="4" style="color: var(--muted);">No hay filas para el año seleccionado.</td></tr>`;
     }
 
-    function getColumnOptions(col) {
-      const validRows = currentOrderedRows.filter((r) => r.tiempos !== null);
-      const values = Array.from(
-        new Set(
-          validRows
-            .map((r) => r[col])
-            .filter((v) => v !== null && v !== undefined && v !== "")
-            .map(String)
-        )
-      );
-      if (col === "Año") {
-        values.sort((a, b) => Number(b) - Number(a));
-      }
-      return values;
+    function actualizarCategoria(categoria) {
+      currentDf = convertirDataframe(personResults, categoria);
+      orderedDf = ordenarDf(currentDf);
+      renderYearlyView(currentDf);
+      renderSesionOficial(orderedDf);
+      dataLoaded = true;
     }
 
-    function openFilterDropdown(col, anchorEl) {
-      openDropdownCol = col;
-      const values = getColumnOptions(col);
-      dropdownSearchInput.value = "";
-
-      const renderOptions = (query = "") => {
-        const q = query.trim().toLowerCase();
-        const filtered = values.filter((v) => v.toLowerCase().includes(q));
-        const selectedSet = activeFilters[col];
-
-        dropdownList.innerHTML = filtered.length
-          ? filtered.map((v) => {
-              const checked = selectedSet.has(v) ? "checked" : "";
-              return `
-                <label class="dropdown-option">
-                  <input type="checkbox" value="${encodeURIComponent(v)}" ${checked} />
-                  <span>${v}</span>
-                </label>
-              `;
-            }).join("")
-          : `<div style="padding: 10px; color: var(--muted); font-size: 0.85rem;">Sin coincidencias.</div>`;
-      };
-
-      renderOptions();
-
-      const rect = anchorEl.getBoundingClientRect();
-      const left = Math.min(window.innerWidth - 316, Math.max(12, rect.left - 240));
-      const top = Math.min(window.innerHeight - 370, rect.bottom + 6);
-      filterDropdown.style.left = `${left}px`;
-      filterDropdown.style.top = `${top}px`;
-      filterBackdrop.classList.add("open");
-      filterDropdown.classList.add("open");
-      if (window.innerWidth <= 720) {
-        document.body.style.overflow = "hidden";
-      }
-      dropdownSearchInput.focus();
-
-      dropdownSearchInput.oninput = () => renderOptions(dropdownSearchInput.value);
-    }
-
-    function closeFilterDropdown() {
-      filterBackdrop.classList.remove("open");
-      filterDropdown.classList.remove("open");
-      document.body.style.overflow = "";
-      openDropdownCol = null;
-    }
-
-    function downloadCsv() {
-      if (!currentFilteredRows.length) return;
-      const headers = ["competicion", "ronda", "Año", "tiempos"];
-      const escapeCsv = (val) => {
-        const s = String(val ?? "");
-        return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      };
-      const lines = [
-        headers.join(","),
-        ...currentFilteredRows.map((r) =>
-          [r.competicion, r.ronda, r.Año ?? "", r.tiempos.toFixed(2)].map(escapeCsv).join(",")
-        )
-      ];
-      const bom = "\uFEFF";
-      const blob = new Blob([bom + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const safeName = `${currentWcaId || currentPersonName}_${eventSelect.value || "cat"}`.replace(/[^a-zA-Z0-9_-]/g, "_");
-      a.href = url;
-      a.download = `${safeName}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function populateEvent(eventId) {
-      currentOrderedRows = buildOrderedRows(currentResults, eventId);
-      activeFilters = { competicion: new Set(), ronda: new Set(), Año: new Set() };
-      closeFilterDropdown();
-
-      const totalSolves = currentOrderedRows.length;
-      totalSolvesBadge.textContent = `Total solves: ${totalSolves}`;
-
-      if (totalSolves === 0) {
-        workspace.style.display = "none";
-        emptyState.style.display = "block";
+    async function cargarCompetidor() {
+      const entrada = queryInput.value.trim();
+      if (!entrada) {
+        statusText.textContent = "Escribe un nombre o WCA ID válido.";
         return;
       }
 
-      dfAccordion.classList.remove("open");
-      dfAccordionToggle.setAttribute("aria-expanded", "false");
-      dfAccordionArrow.textContent = "▾";
-      emptyState.style.display = "none";
-      workspace.style.display = "block";
-      renderView();
-    }
-
-    async function loadCompetitor() {
       try {
         statusText.textContent = "Buscando competidor...";
-        const { wcaId, name } = await resolveWcaId(queryInput.value);
+        const upper = entrada.toUpperCase();
+        let wcaId = upper;
+        let nombre = upper;
 
-        statusText.textContent = `Descargando historial de ${name} (${wcaId})...`;
-        const url = `https://raw.githubusercontent.com/robiningelbrecht/wca-rest-api/refs/heads/v1/persons/${wcaId}.json`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("No se pudo descargar el JSON del competidor.");
-
-        const personData = await res.json();
-        currentPersonName = personData.name || name;
-        currentWcaId = wcaId;
-        currentResults = personData.results || {};
-
-        const eventsSet = new Set();
-        for (const eventos of Object.values(currentResults)) {
-          for (const ev of Object.keys(eventos || {})) eventsSet.add(ev);
+        if (/^\d{4}[A-Z]{4}\d{2}$/.test(upper)) {
+          try {
+            const info = await buscarId(upper);
+            nombre = info.nombre;
+          } catch (_) {
+            nombre = upper;
+          }
+        } else {
+          const info = await buscarId(entrada);
+          wcaId = info.wcaId;
+          nombre = info.nombre;
         }
-        const events = Array.from(eventsSet);
-        if (!events.length) throw new Error("Este competidor no tiene categorías registradas.");
 
-        eventSelect.innerHTML = events.map((ev) => `<option value="${ev}">${ev}</option>`).join("");
-        eventSelect.disabled = false;
-        eventFieldWrap.style.display = "block";
-        controlsGrid.classList.remove("no-event");
+        statusText.textContent = `Descargando datos de ${nombre} (${wcaId})...`;
+        const res = await fetch(
+          `https://raw.githubusercontent.com/robiningelbrecht/wca-rest-api/refs/heads/v1/persons/${wcaId}.json`
+        );
+        if (!res.ok) throw new Error("Introduce un WCA ID válido.");
 
-        const defaultEvent = events.includes("333") ? "333" : events[0];
-        eventSelect.value = defaultEvent;
+        const datos = await res.json();
+        personResults = datos.results || {};
+        const categorias = categoriasDisponibles(personResults);
+        if (!categorias.length) throw new Error("Este competidor no tiene categorías registradas.");
 
-        competitorBadge.textContent = `${currentPersonName} (${wcaId})`;
-        statusText.textContent = `Datos cargados para ${currentPersonName}.`;
+        eventSelect.innerHTML = categorias.map((cat) => `<option value="${cat}">${cat}</option>`).join("");
+        const inicial = categorias.includes("333") ? "333" : categorias[0];
+        eventSelect.value = inicial;
 
-        populateEvent(defaultEvent);
+        eventWrap.style.display = "block";
+        controlsGrid.classList.add("has-event");
+
+        const badgeText = `${datos.name || nombre} (${wcaId})`;
+        badgeEvolucion.textContent = badgeText;
+        badgeSesion.textContent = badgeText;
+        statusText.textContent = `Datos cargados para ${datos.name || nombre}. Elige un apartado.`;
+
+        actualizarCategoria(inicial);
+        showHub(); // Al buscar, muestra SOLO los cuadraditos
       } catch (err) {
         statusText.textContent = `Error: ${err.message}`;
       }
     }
 
-    groupButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeGroupBy = btn.dataset.group;
-        groupButtons.forEach((b) => b.classList.toggle("active", b === btn));
-        renderView();
-      });
-    });
-
-    filterArrowButtons.forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const col = btn.dataset.filterCol;
-        if (openDropdownCol === col) {
-          closeFilterDropdown();
-        } else {
-          openFilterDropdown(col, btn);
-        }
-      });
-    });
-
-    dropdownList.addEventListener("change", (e) => {
-      const cb = e.target.closest('input[type="checkbox"]');
-      if (!cb || !openDropdownCol) return;
-      const val = decodeURIComponent(cb.value);
-      if (cb.checked) {
-        activeFilters[openDropdownCol].add(val);
-      } else {
-        activeFilters[openDropdownCol].delete(val);
-      }
-      renderView();
-    });
-
-    selectAllBtn.addEventListener("click", () => {
-      if (!openDropdownCol) return;
-      const q = dropdownSearchInput.value.trim().toLowerCase();
-      const values = getColumnOptions(openDropdownCol).filter((v) => v.toLowerCase().includes(q));
-      values.forEach((v) => activeFilters[openDropdownCol].add(v));
-      openFilterDropdown(openDropdownCol, document.querySelector(`.filter-arrow-btn[data-filter-col="${openDropdownCol}"]`));
-      renderView();
-    });
-
-    clearColBtn.addEventListener("click", () => {
-      if (!openDropdownCol) return;
-      activeFilters[openDropdownCol].clear();
-      openFilterDropdown(openDropdownCol, document.querySelector(`.filter-arrow-btn[data-filter-col="${openDropdownCol}"]`));
-      renderView();
-    });
-
-    clearFiltersBtn.addEventListener("click", () => {
-      activeFilters = { competicion: new Set(), ronda: new Set(), Año: new Set() };
-      renderView();
-    });
-
-    downloadCsvBtn.addEventListener("click", downloadCsv);
-
-    filterBackdrop.addEventListener("click", closeFilterDropdown);
-
-    document.addEventListener("click", (e) => {
-      if (!filterDropdown.contains(e.target) && !e.target.closest(".filter-arrow-btn")) {
-        closeFilterDropdown();
-      }
-    });
-
-    dfAccordionToggle.addEventListener("click", () => {
-      const isOpen = dfAccordion.classList.toggle("open");
-      dfAccordionToggle.setAttribute("aria-expanded", String(isOpen));
-      dfAccordionArrow.textContent = isOpen ? "▴" : "▾";
-    });
-
-    loadBtn.addEventListener("click", loadCompetitor);
+    searchBtn.addEventListener("click", cargarCompetidor);
     queryInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") loadCompetitor();
+      if (e.key === "Enter") cargarCompetidor();
     });
-    eventSelect.addEventListener("change", () => populateEvent(eventSelect.value));
+    eventSelect.addEventListener("change", () => actualizarCategoria(eventSelect.value));
+
+    accordionToggle.addEventListener("click", () => {
+      const open = accordion.classList.toggle("open");
+      accordionToggle.setAttribute("aria-expanded", String(open));
+      accordionArrow.textContent = open ? "▴" : "▾";
+    });
+
+    yearFilter.addEventListener("change", () => renderFullDfTable(yearFilter.value));
   </script>
 </body>
 </html>
