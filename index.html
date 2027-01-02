@@ -139,6 +139,30 @@
       filter: brightness(1.06);
     }
 
+    .btn-secondary {
+      height: 48px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--gold-bright);
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: var(--gold-bright);
+    }
+
     .btn-back {
       height: auto;
       padding: 8px 16px;
@@ -266,6 +290,18 @@
       overflow-wrap: anywhere;
     }
 
+    .subx-form {
+      display: grid;
+      grid-template-columns: minmax(180px, 280px) auto auto;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    .subx-form.has-year {
+      grid-template-columns: minmax(160px, 220px) minmax(160px, 200px) auto auto;
+    }
+
     .chart-card {
       background: var(--panel-2);
       border: 1px solid rgba(212, 175, 55, 0.18);
@@ -312,10 +348,82 @@
       padding: 11px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     tbody tr:hover {
       background: rgba(212, 175, 55, 0.07);
+    }
+
+    tbody tr.clickable-row {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    tbody tr.clickable-row:hover {
+      background: rgba(212, 175, 55, 0.16);
+    }
+
+    .table-note {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    /* Degradado dorado con porcentaje en negro para máxima legibilidad */
+    .gold-rate-cell {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #000000 !important;
+      border-left: 1px solid rgba(0, 0, 0, 0.16);
+    }
+
+    /* Top mundial */
+    .world-top-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .world-top-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .world-top-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .world-top-pct {
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin: 4px 0 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .world-top-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.94rem;
+      color: #e5e7eb;
+    }
+
+    .world-top-meta strong {
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
     }
 
     /* Tabla estilo csTimer para Sesión oficial */
@@ -352,7 +460,6 @@
       padding: 12px 16px;
       font-weight: 500;
       color: #e5e7eb;
-      font-variant-numeric: tabular-nums;
     }
 
     .cstimer-table tbody td:first-child {
@@ -376,73 +483,7 @@
       color: var(--gold-bright);
     }
 
-    .cstimer-note {
-      text-align: center;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 14px;
-    }
-
-    /* Acordeón */
-    .accordion {
-      margin-top: 20px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--panel-2);
-    }
-
-    .accordion-btn {
-      width: 100%;
-      height: auto;
-      padding: 15px 18px;
-      border-radius: 0;
-      border: none;
-      background: #1d190e;
-      color: var(--gold-bright);
-      font-family: "Montserrat", sans-serif;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.96rem;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .accordion-btn:hover {
-      background: rgba(212, 175, 55, 0.2);
-    }
-
-    .accordion-body {
-      display: none;
-      padding: 16px;
-    }
-
-    .accordion.open .accordion-body {
-      display: block;
-    }
-
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .filter-row label {
-      margin: 0;
-    }
-
-    .filter-row select {
-      width: auto;
-      min-width: 190px;
-      height: 42px;
-    }
-
-    /* Modal de detalle de media */
+    /* Modal de detalle */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -450,7 +491,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 14px;
       z-index: 1000;
     }
 
@@ -480,11 +521,36 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .modal-title {
       margin: 0;
       font-size: 1.2rem;
       font-weight: 700;
       color: var(--gold-bright);
+    }
+
+    .btn-csv {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-bright);
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-csv:hover {
+      background: rgba(212, 175, 55, 0.28);
     }
 
     .btn-close {
@@ -525,35 +591,39 @@
     /* Adaptación móvil */
     @media (max-width: 720px) {
       body {
-        padding: 20px 12px 48px;
+        padding: 18px 10px 44px;
       }
 
       header {
-        margin-bottom: 20px;
+        margin-bottom: 18px;
       }
 
       .subtitle {
-        font-size: 0.9rem;
-        padding: 0 6px;
+        font-size: 0.88rem;
+        padding: 0 4px;
       }
 
       .panel {
-        padding: 16px 14px;
+        padding: 15px 12px;
         border-radius: 14px;
       }
 
       .controls-grid,
-      .controls-grid.has-event {
+      .controls-grid.has-event,
+      .subx-form,
+      .subx-form.has-year {
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 11px;
       }
 
       input, select {
         font-size: 16px;
         height: 46px;
+        padding: 0 13px;
       }
 
-      .btn-primary {
+      .btn-primary,
+      .btn-secondary {
         width: 100%;
         height: 46px;
       }
@@ -565,14 +635,14 @@
       }
 
       .hub-card {
-        min-height: 132px;
-        padding: 20px 16px;
+        min-height: 128px;
+        padding: 18px 14px;
       }
 
       .section-topbar {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
+        align-items: stretch;
+        gap: 8px;
       }
 
       .btn-back {
@@ -582,58 +652,63 @@
       }
 
       .section-header h2 {
-        font-size: 1.12rem;
+        font-size: 1.1rem;
       }
 
       .chart-card {
-        padding: 12px 10px;
+        padding: 10px 8px;
       }
 
       .chart-wrap {
-        height: 250px;
+        height: 240px;
+      }
+
+      .table-wrap {
+        max-height: 360px;
       }
 
       table {
-        font-size: 0.84rem;
+        font-size: 0.82rem;
       }
 
       thead th,
       tbody td {
-        padding: 10px 12px;
+        padding: 9px 10px;
       }
 
       .cstimer-table {
-        font-size: 0.95rem;
+        font-size: 0.92rem;
       }
 
       .cstimer-table thead th,
       .cstimer-table tbody td {
-        padding: 11px 10px;
+        padding: 10px 8px;
       }
 
-      .accordion-btn {
-        font-size: 0.88rem;
-        padding: 13px 14px;
-      }
-
-      .accordion-body {
-        padding: 12px;
-      }
-
-      .filter-row {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
-
-      .filter-row select {
-        width: 100%;
-        min-width: 0;
-        height: 44px;
+      .world-top-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
       }
 
       .modal-card {
-        padding: 16px;
+        padding: 15px 13px;
+        border-radius: 14px;
+        max-height: 92vh;
+      }
+
+      .modal-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .modal-actions {
+        width: 100%;
+      }
+
+      .btn-csv,
+      .btn-close {
+        flex: 1;
+        text-align: center;
       }
     }
   </style>
@@ -666,12 +741,27 @@
       <button type="button" class="hub-card" data-section="evolucion">
         <span class="hub-icon">📈</span>
         <span class="hub-title">Evolución de la media anual</span>
-        <span class="hub-desc">Gráfico por años, tabla resumen y DataFrame completo</span>
+        <span class="hub-desc">Gráfico por años, tabla resumen y detalle por año</span>
       </button>
       <button type="button" class="hub-card" data-section="sesion">
         <span class="hub-icon">⏱️</span>
         <span class="hub-title">Sesión oficial</span>
         <span class="hub-desc">Medias actuales y mejores estilo csTimer (ao5 – ao1000)</span>
+      </button>
+      <button type="button" class="hub-card" data-section="subx">
+        <span class="hub-icon">📊</span>
+        <span class="hub-title">Tasa sub-X por años</span>
+        <span class="hub-desc">Porcentaje anual de solves por debajo de X</span>
+      </button>
+      <button type="button" class="hub-card" data-section="subx-comp">
+        <span class="hub-icon">🏆</span>
+        <span class="hub-title">Tasa sub-X por competición</span>
+        <span class="hub-desc">Evolución por campeonato con gráfico de líneas y tabla</span>
+      </button>
+      <button type="button" class="hub-card" data-section="top-mundial">
+        <span class="hub-icon">🌍</span>
+        <span class="hub-title">Top mundial</span>
+        <span class="hub-desc">Ranking global, total de competidores y top % mundial</span>
       </button>
     </nav>
 
@@ -696,41 +786,16 @@
           <thead>
             <tr>
               <th>Año</th>
-              <th>Media (s)</th>
+              <th id="yearlyAvgCol">Media (s)</th>
               <th>Solves válidas</th>
             </tr>
           </thead>
           <tbody id="yearlyTableBody"></tbody>
         </table>
       </div>
-
-      <div class="accordion" id="fullDfAccordion">
-        <button class="accordion-btn" id="accordionToggle" type="button" aria-expanded="false">
-          <span>DataFrame completo (todos los tiempos)</span>
-          <span id="accordionArrow">▾</span>
-        </button>
-        <div class="accordion-body">
-          <div class="filter-row">
-            <label for="yearFilter">Filtrar por año</label>
-            <select id="yearFilter">
-              <option value="">Todos los años</option>
-            </select>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>competición</th>
-                  <th>tiempos</th>
-                  <th>ronda</th>
-                  <th>Año</th>
-                </tr>
-              </thead>
-              <tbody id="fullDfBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+      <p class="table-note">
+        Pulsa cualquier fila de la tabla para ver todos los resultados de ese año y descargarlos en CSV.
+      </p>
     </section>
 
     <!-- Apartado 2: Sesión oficial (estilo csTimer) -->
@@ -755,13 +820,137 @@
           <tbody id="csTimerBody"></tbody>
         </table>
       </div>
-      <p class="cstimer-note">
-        Pulsa cualquier valor de <strong>Actual</strong> o <strong>Mejor</strong> para ver las solves que lo forman. Los DNF/DNS se tratan como ∞.
+      <p class="table-note">
+        Pulsa cualquier valor de <strong>Actual</strong> o <strong>Mejor</strong> para ver los resultados y descargarlos en CSV. Los DNF/DNS se tratan como ∞.
       </p>
+    </section>
+
+    <!-- Apartado 3: Tasa sub-X por años -->
+    <section class="panel" id="section-subx" style="display: none;">
+      <div class="section-topbar">
+        <button type="button" class="btn-back" data-back>← Volver a apartados</button>
+        <span class="badge" id="badgeSubx">—</span>
+      </div>
+      <div class="section-header">
+        <h2>Tasa sub-X por años</h2>
+      </div>
+
+      <div class="subx-form">
+        <div>
+          <label for="subxInput" id="subxInputLabel">Umbral X (segundos)</label>
+          <input id="subxInput" type="number" step="0.01" min="0.01" value="10" placeholder="Ej. 10" />
+        </div>
+        <button id="subxBtn" class="btn-primary" type="button">Calcular</button>
+        <button id="subxCsvAllBtn" class="btn-secondary" type="button">Descargar sub-X CSV</button>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-wrap">
+          <canvas id="subxChart"></canvas>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Año</th>
+              <th>total_tiempos</th>
+              <th id="subxTimesCol">tiempos (&lt; 10)</th>
+              <th id="subxHeaderCol">Tasa_sub_10 (%)</th>
+            </tr>
+          </thead>
+          <tbody id="subxTableBody"></tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Pulsa cualquier fila para ver sus resultados sub-X o usa <strong>Descargar sub-X CSV</strong> para exportar todos.
+      </p>
+    </section>
+
+    <!-- Apartado 4: Tasa sub-X por competición -->
+    <section class="panel" id="section-subx-comp" style="display: none;">
+      <div class="section-topbar">
+        <button type="button" class="btn-back" data-back>← Volver a apartados</button>
+        <span class="badge" id="badgeSubxComp">—</span>
+      </div>
+      <div class="section-header">
+        <h2>Tasa sub-X por competición</h2>
+      </div>
+
+      <div class="subx-form has-year">
+        <div>
+          <label for="subxCompInput" id="subxCompInputLabel">Umbral X (segundos)</label>
+          <input id="subxCompInput" type="number" step="0.01" min="0.01" value="10" placeholder="Ej. 10" />
+        </div>
+        <div>
+          <label for="subxCompYearFilter">Filtrar por año</label>
+          <select id="subxCompYearFilter">
+            <option value="">Todos los años</option>
+          </select>
+        </div>
+        <button id="subxCompBtn" class="btn-primary" type="button">Calcular</button>
+        <button id="subxCompCsvAllBtn" class="btn-secondary" type="button">Descargar sub-X CSV</button>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-wrap">
+          <canvas id="subxCompChart"></canvas>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>id_competicion</th>
+              <th>competición</th>
+              <th>total_tiempos</th>
+              <th id="subxCompTimesCol">tiempos (&lt; 10)</th>
+              <th id="subxCompHeaderCol">Tasa_sub_10 (%)</th>
+            </tr>
+          </thead>
+          <tbody id="subxCompTableBody"></tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Pulsa cualquier competición para ver sus resultados sub-X o usa <strong>Descargar sub-X CSV</strong> para exportar todos.
+      </p>
+    </section>
+
+    <!-- Apartado 5: Top mundial -->
+    <section class="panel" id="section-top-mundial" style="display: none;">
+      <div class="section-topbar">
+        <button type="button" class="btn-back" data-back>← Volver a apartados</button>
+        <span class="badge" id="badgeTopMundial">—</span>
+      </div>
+      <div class="section-header">
+        <h2>Top mundial</h2>
+      </div>
+
+      <div class="world-top-grid">
+        <div class="world-top-card">
+          <div class="world-top-label">Media (Average)</div>
+          <div class="world-top-pct" id="worldTopAvgPct">—</div>
+          <div class="world-top-meta">
+            <div>Ranking del competidor: <strong id="worldTopAvgRank">—</strong></div>
+            <div>Total de competidores: <strong id="worldTopAvgTotal">—</strong></div>
+          </div>
+        </div>
+
+        <div class="world-top-card">
+          <div class="world-top-label">Single</div>
+          <div class="world-top-pct" id="worldTopSinglePct">—</div>
+          <div class="world-top-meta">
+            <div>Ranking del competidor: <strong id="worldTopSingleRank">—</strong></div>
+            <div>Total de competidores: <strong id="worldTopSingleTotal">—</strong></div>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
-  <!-- Modal de detalle de media -->
+  <!-- Modal de detalle -->
   <div class="modal-backdrop" id="averageModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <div class="modal-header">
@@ -769,7 +958,10 @@
           <h3 class="modal-title" id="modalTitle">Detalle de media</h3>
           <div class="status" id="modalSubtitle" style="margin-top: 4px;"></div>
         </div>
-        <button type="button" class="btn-close" id="closeModalBtn">Cerrar ✕</button>
+        <div class="modal-actions">
+          <button type="button" class="btn-csv" id="downloadModalCsvBtn">Descargar CSV</button>
+          <button type="button" class="btn-close" id="closeModalBtn">Cerrar ✕</button>
+        </div>
       </div>
 
       <div class="table-wrap" style="max-height: 420px;">
@@ -780,7 +972,7 @@
               <th>Competición</th>
               <th>Ronda</th>
               <th>n_solve</th>
-              <th>Tiempo (s)</th>
+              <th id="modalValueCol">Tiempo (s)</th>
               <th>Estado</th>
             </tr>
           </thead>
@@ -791,6 +983,53 @@
   </div>
 
   <script>
+    const NOMBRES_EVENTOS = {
+      "222": "2x2x2",
+      "333": "3x3x3",
+      "444": "4x4x4",
+      "555": "5x5x5",
+      "666": "6x6x6",
+      "777": "7x7x7",
+      "333bf": "3x3x3 Blindfolded",
+      "333fm": "3x3x3 Fewest Moves",
+      "333oh": "3x3x3 One-Handed",
+      "clock": "Clock",
+      "minx": "Megaminx",
+      "pyram": "Pyraminx",
+      "skewb": "Skewb",
+      "sq1": "Square-1",
+      "444bf": "4x4x4 Blindfolded",
+      "555bf": "5x5x5 Blindfolded"
+    };
+
+    const EVENTOS_EXCLUIDOS = new Set(["333mbf"]);
+
+    function nombreEvento(id) {
+      return NOMBRES_EVENTOS[id] || id;
+    }
+
+    function esFewestMoves(categoria) {
+      return categoria === "333fm";
+    }
+
+    function formatearValor(val, categoria, decimals = 2) {
+      if (val === null || val === undefined) return "DNF / DNS";
+      if (!Number.isFinite(val)) return "DNF";
+      if (esFewestMoves(categoria)) {
+        return Number.isInteger(val) ? String(val) : val.toFixed(decimals);
+      }
+      return `${Number(val).toFixed(decimals)} s`;
+    }
+
+    function formatearTablaValor(val, categoria) {
+      if (val === null || val === undefined) return "DNF / DNS";
+      if (!Number.isFinite(val)) return "DNF";
+      if (esFewestMoves(categoria)) {
+        return Number.isInteger(val) ? String(val) : Number(val).toFixed(2);
+      }
+      return Number(val).toFixed(2);
+    }
+
     const queryInput = document.getElementById("queryInput");
     const searchBtn = document.getElementById("searchBtn");
     const controlsGrid = document.getElementById("controlsGrid");
@@ -804,41 +1043,67 @@
 
     const sectionEvolucion = document.getElementById("section-evolucion");
     const sectionSesion = document.getElementById("section-sesion");
+    const sectionSubx = document.getElementById("section-subx");
+    const sectionSubxComp = document.getElementById("section-subx-comp");
+    const sectionTopMundial = document.getElementById("section-top-mundial");
 
     const badgeEvolucion = document.getElementById("badgeEvolucion");
     const badgeSesion = document.getElementById("badgeSesion");
+    const badgeSubx = document.getElementById("badgeSubx");
+    const badgeSubxComp = document.getElementById("badgeSubxComp");
+    const badgeTopMundial = document.getElementById("badgeTopMundial");
 
+    const yearlyAvgCol = document.getElementById("yearlyAvgCol");
     const yearlyTableBody = document.getElementById("yearlyTableBody");
-    const accordion = document.getElementById("fullDfAccordion");
-    const accordionToggle = document.getElementById("accordionToggle");
-    const accordionArrow = document.getElementById("accordionArrow");
-    const yearFilter = document.getElementById("yearFilter");
-    const fullDfBody = document.getElementById("fullDfBody");
     const csTimerBody = document.getElementById("csTimerBody");
+
+    const subxInputLabel = document.getElementById("subxInputLabel");
+    const subxInput = document.getElementById("subxInput");
+    const subxBtn = document.getElementById("subxBtn");
+    const subxCsvAllBtn = document.getElementById("subxCsvAllBtn");
+    const subxTimesCol = document.getElementById("subxTimesCol");
+    const subxHeaderCol = document.getElementById("subxHeaderCol");
+    const subxTableBody = document.getElementById("subxTableBody");
+
+    const subxCompInputLabel = document.getElementById("subxCompInputLabel");
+    const subxCompInput = document.getElementById("subxCompInput");
+    const subxCompYearFilter = document.getElementById("subxCompYearFilter");
+    const subxCompBtn = document.getElementById("subxCompBtn");
+    const subxCompCsvAllBtn = document.getElementById("subxCompCsvAllBtn");
+    const subxCompTimesCol = document.getElementById("subxCompTimesCol");
+    const subxCompHeaderCol = document.getElementById("subxCompHeaderCol");
+    const subxCompTableBody = document.getElementById("subxCompTableBody");
+
+    const worldTopAvgPct = document.getElementById("worldTopAvgPct");
+    const worldTopAvgRank = document.getElementById("worldTopAvgRank");
+    const worldTopAvgTotal = document.getElementById("worldTopAvgTotal");
+    const worldTopSinglePct = document.getElementById("worldTopSinglePct");
+    const worldTopSingleRank = document.getElementById("worldTopSingleRank");
+    const worldTopSingleTotal = document.getElementById("worldTopSingleTotal");
 
     const averageModal = document.getElementById("averageModal");
     const closeModalBtn = document.getElementById("closeModalBtn");
+    const downloadModalCsvBtn = document.getElementById("downloadModalCsvBtn");
     const modalTitle = document.getElementById("modalTitle");
     const modalSubtitle = document.getElementById("modalSubtitle");
+    const modalValueCol = document.getElementById("modalValueCol");
     const modalSolvesBody = document.getElementById("modalSolvesBody");
 
+    let currentPersonData = null;
+    let currentWcaId = "";
+    let currentCategory = "333";
     let personResults = {};
     let currentDf = [];
     let orderedDf = [];
     let sessionDetails = [];
+    let yearlyRowsData = [];
+    let subxYearRowsData = [];
+    let subxCompRowsData = [];
+    let modalExportData = { filename: "tiempos.csv", rows: [] };
     let yearlyChart = null;
+    let subxChart = null;
+    let subxCompChart = null;
     let dataLoaded = false;
-
-    const CORTES_CSTIMER = {
-      5: 1,
-      12: 1,
-      25: 1,
-      50: 3,
-      100: 5,
-      200: 10,
-      500: 25,
-      1000: 50
-    };
 
     const FILAS_SESION = [
       { key: "single", label: "Tiempo", n: 1, trim: 0 },
@@ -858,6 +1123,9 @@
       hubNav.style.display = "grid";
       sectionEvolucion.style.display = "none";
       sectionSesion.style.display = "none";
+      sectionSubx.style.display = "none";
+      sectionSubxComp.style.display = "none";
+      sectionTopMundial.style.display = "none";
     }
 
     function openSection(section) {
@@ -865,9 +1133,12 @@
       hubNav.style.display = "none";
       sectionEvolucion.style.display = section === "evolucion" ? "block" : "none";
       sectionSesion.style.display = section === "sesion" ? "block" : "none";
-      if (section === "evolucion" && yearlyChart) {
-        yearlyChart.resize();
-      }
+      sectionSubx.style.display = section === "subx" ? "block" : "none";
+      sectionSubxComp.style.display = section === "subx-comp" ? "block" : "none";
+      sectionTopMundial.style.display = section === "top-mundial" ? "block" : "none";
+      if (section === "evolucion" && yearlyChart) yearlyChart.resize();
+      if (section === "subx" && subxChart) subxChart.resize();
+      if (section === "subx-comp" && subxCompChart) subxCompChart.resize();
     }
 
     hubCards.forEach((card) => {
@@ -877,6 +1148,77 @@
     backButtons.forEach((btn) => {
       btn.addEventListener("click", showHub);
     });
+
+    function getGoldGradientStyle(tasaPct) {
+      const t = Math.max(0, Math.min(100, Number(tasaPct) || 0)) / 100;
+      const lightness = 92 - t * 44;
+      const saturation = 55 + t * 32;
+      return `background-color: hsl(45, ${saturation.toFixed(0)}%, ${lightness.toFixed(0)}%); color: #000000;`;
+    }
+
+    function escapeCsv(val) {
+      const s = String(val ?? "");
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function descargarCsv(filename, rows) {
+      const valorCol = esFewestMoves(currentCategory) ? "Movimientos" : "Tiempo_s";
+      const headers = ["#", "Competicion", "Ronda", "n_solve", valorCol, "Ano", "Estado"];
+      const lines = [headers.map(escapeCsv).join(",")];
+      rows.forEach((r, idx) => {
+        lines.push([
+          idx + 1,
+          r.competición,
+          r.ronda || "",
+          r.n_solve,
+          r.tiempos === null || r.tiempos === undefined ? "DNF/DNS" : formatearTablaValor(r.tiempos, currentCategory),
+          r.Año ?? "",
+          r.estado || "Cuenta"
+        ].map(escapeCsv).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function abrirModalConFilas({ title, subtitle, rows, showTrimmed, filename }) {
+      modalTitle.textContent = title;
+      modalSubtitle.textContent = subtitle;
+      modalValueCol.textContent = esFewestMoves(currentCategory) ? "Movimientos" : "Tiempo (s)";
+      modalExportData = { filename, rows };
+
+      modalSolvesBody.innerHTML = rows.length
+        ? rows.map((row, idx) => {
+            const tiempoTexto = formatearTablaValor(row.tiempos, currentCategory);
+            let estadoHtml = `<span class="counted-tag">Cuenta</span>`;
+            if (showTrimmed) {
+              estadoHtml = row.isTrimmed
+                ? `<span class="trimmed-tag">Descartado</span>`
+                : `<span class="counted-tag">Cuenta</span>`;
+            } else if (row.estado) {
+              estadoHtml = `<span class="counted-tag">${row.estado}</span>`;
+            }
+            return `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${row.competición}</td>
+                <td>${row.ronda || "—"}</td>
+                <td>${row.n_solve}</td>
+                <td>${tiempoTexto}</td>
+                <td>${estadoHtml}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="6" style="color: var(--muted);">Sin resultados para mostrar.</td></tr>`;
+
+      averageModal.classList.add("open");
+    }
 
     async function buscarId(nombre) {
       const res = await fetch(
@@ -893,15 +1235,26 @@
       const set = new Set();
       for (const evento of Object.values(results || {})) {
         for (const categoria of Object.keys(evento || {})) {
-          set.add(categoria);
+          if (!EVENTOS_EXCLUIDOS.has(categoria)) {
+            set.add(categoria);
+          }
         }
       }
-      return Array.from(set).sort();
+      const ordenDiccionario = Object.keys(NOMBRES_EVENTOS);
+      return Array.from(set).sort((a, b) => {
+        const ia = ordenDiccionario.indexOf(a);
+        const ib = ordenDiccionario.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
     }
 
     function convertirDataframe(results, categoria) {
       const df = [];
       let idRonda = 0;
+      const esFm = esFewestMoves(categoria);
 
       for (const [competicion, evento] of Object.entries(results || {})) {
         const rondas = evento?.[categoria];
@@ -914,8 +1267,17 @@
           const ronda = rondaObj.round ?? "";
           const solves = Array.isArray(rondaObj.solves) ? rondaObj.solves : [];
           solves.forEach((solucion, idx) => {
-            const segundos = solucion / 100;
-            const tiempos = (segundos === -0.01 || segundos === -0.02 || solucion <= 0) ? null : segundos;
+            let tiempos = null;
+            if (typeof solucion === "number" && solucion > 0) {
+              if (esFm) {
+                tiempos = solucion;
+              } else {
+                const segundos = solucion / 100;
+                if (segundos !== -0.01 && segundos !== -0.02) {
+                  tiempos = segundos;
+                }
+              }
+            }
             df.push({
               competición: competicion,
               tiempos,
@@ -972,21 +1334,15 @@
         const { key, label, n, trim } = fila;
         if (vals.length < n) {
           return {
-            key,
-            label,
-            n,
-            trim,
-            actualText: "—",
-            actualWindow: null,
-            mejorText: "—",
-            mejorWindow: null
+            key, label, n, trim,
+            actualText: "—", actualWindow: null,
+            mejorText: "—", mejorWindow: null
           };
         }
 
-        // Actual (última ventana de tamaño n, al principio de dfOrd)
         const actualRows = dfOrd.slice(0, n);
         const actualVal = computeWindowValue(actualRows, trim);
-        const actualText = actualVal === Infinity ? "DNF" : actualVal.toFixed(2);
+        const actualText = actualVal === Infinity ? "DNF" : formatearTablaValor(actualVal, currentCategory);
         const actualWindow = {
           modeLabel: "Actual",
           valueText: actualText,
@@ -994,7 +1350,6 @@
           trimmedIndices: getTrimmedIndices(actualRows, trim)
         };
 
-        // Mejor (rolling average sobre todo dfOrd)
         let bestVal = Infinity;
         let bestEndIdx = -1;
         let hasAnyDnf = false;
@@ -1014,7 +1369,7 @@
 
         if (bestEndIdx !== -1) {
           const bestRows = dfOrd.slice(bestEndIdx - n + 1, bestEndIdx + 1);
-          mejorText = bestVal.toFixed(2);
+          mejorText = formatearTablaValor(bestVal, currentCategory);
           mejorWindow = {
             modeLabel: "Mejor",
             valueText: mejorText,
@@ -1026,14 +1381,9 @@
         }
 
         return {
-          key,
-          label,
-          n,
-          trim,
-          actualText,
-          actualWindow,
-          mejorText,
-          mejorWindow
+          key, label, n, trim,
+          actualText, actualWindow,
+          mejorText, mejorWindow
         };
       });
     }
@@ -1045,34 +1395,24 @@
       const trimNote = fila.trim > 0
         ? ` · recorte de ${fila.trim} mejor y ${fila.trim} peor por lado`
         : "";
+      const sufijo = esFewestMoves(currentCategory) ? "mov." : "s";
 
-      modalTitle.textContent = `${winObj.modeLabel} ${fila.label}: ${winObj.valueText} s`;
-      modalSubtitle.textContent = `${fila.n} ${unit}${trimNote}`;
+      const rowsConEstado = winObj.rows.map((row, idx) => {
+        const isTrimmed = winObj.trimmedIndices.has(idx);
+        return {
+          ...row,
+          isTrimmed,
+          estado: fila.trim === 0 ? "Cuenta" : (isTrimmed ? "Descartado" : "Cuenta")
+        };
+      });
 
-      modalSolvesBody.innerHTML = winObj.rows
-        .map((row, idx) => {
-          const isTrimmed = winObj.trimmedIndices.has(idx);
-          const tiempoTexto = row.tiempos === null ? "DNF / DNS" : row.tiempos.toFixed(2);
-          const estadoHtml = fila.trim === 0
-            ? `<span class="counted-tag">Cuenta</span>`
-            : (isTrimmed
-              ? `<span class="trimmed-tag">Descartado</span>`
-              : `<span class="counted-tag">Cuenta</span>`);
-
-          return `
-            <tr>
-              <td>${idx + 1}</td>
-              <td>${row.competición}</td>
-              <td>${row.ronda || "—"}</td>
-              <td>${row.n_solve}</td>
-              <td>${tiempoTexto}</td>
-              <td>${estadoHtml}</td>
-            </tr>
-          `;
-        })
-        .join("");
-
-      averageModal.classList.add("open");
+      abrirModalConFilas({
+        title: `${winObj.modeLabel} ${fila.label}: ${winObj.valueText} ${sufijo}`,
+        subtitle: `${fila.n} ${unit}${trimNote}`,
+        rows: rowsConEstado,
+        showTrimmed: fila.trim > 0,
+        filename: `${currentWcaId}_${currentCategory}_${winObj.modeLabel.toLowerCase()}_${fila.label}.csv`
+      });
     }
 
     function renderSesionOficial(dfOrd) {
@@ -1108,30 +1448,55 @@
       });
     }
 
-    function renderYearlyView(df) {
+    function calcularTasaSubAno(df, x) {
       const grupos = new Map();
       for (const fila of df) {
-        if (fila.tiempos === null || fila.Año === null) continue;
-        if (!grupos.has(fila.Año)) grupos.set(fila.Año, []);
-        grupos.get(fila.Año).push(fila.tiempos);
+        if (fila.Año === null) continue;
+        if (!grupos.has(fila.Año)) {
+          grupos.set(fila.Año, { Año: fila.Año, total_tiempos: 0, tiempos: 0 });
+        }
+        const g = grupos.get(fila.Año);
+        g.total_tiempos += 1;
+        const val = fila.tiempos === null ? Infinity : fila.tiempos;
+        if (val < x) g.tiempos += 1;
       }
 
-      const años = Array.from(grupos.keys()).sort((a, b) => a - b);
-      const medias = años.map((año) => {
-        const vals = grupos.get(año);
-        return Number((vals.reduce((acc, v) => acc + v, 0) / vals.length).toFixed(2));
-      });
+      return Array.from(grupos.values())
+        .sort((a, b) => a.Año - b.Año)
+        .map((g) => ({
+          ...g,
+          tasa: g.total_tiempos > 0 ? Number(((g.tiempos / g.total_tiempos) * 100).toFixed(2)) : 0
+        }));
+    }
 
-      const ctx = document.getElementById("yearlyChart").getContext("2d");
-      if (yearlyChart) yearlyChart.destroy();
+    function obtenerSubxSolvesPorAno(año, umbral) {
+      return currentDf
+        .filter((r) => r.Año === año && r.tiempos !== null && r.tiempos < umbral)
+        .map((r) => ({ ...r, estado: `Sub-${umbral}` }));
+    }
 
-      yearlyChart = new Chart(ctx, {
+    function renderSubxView(x) {
+      const umbral = Number(x);
+      if (!Number.isFinite(umbral) || umbral <= 0) return;
+
+      const unidad = esFewestMoves(currentCategory) ? "movimientos" : "segundos";
+      subxInputLabel.textContent = `Umbral X (${unidad})`;
+
+      const filas = calcularTasaSubAno(currentDf, umbral);
+      subxYearRowsData = filas;
+      subxTimesCol.textContent = `tiempos (< ${umbral})`;
+      subxHeaderCol.textContent = `Tasa_sub_${umbral} (%)`;
+
+      const ctx = document.getElementById("subxChart").getContext("2d");
+      if (subxChart) subxChart.destroy();
+
+      subxChart = new Chart(ctx, {
         type: "line",
         data: {
-          labels: años,
+          labels: filas.map((r) => r.Año),
           datasets: [{
-            label: "Media (s)",
-            data: medias,
+            label: `Tasa_sub_${umbral} (%)`,
+            data: filas.map((r) => r.tasa),
             borderColor: "#f5d77f",
             backgroundColor: "rgba(212, 175, 55, 0.16)",
             borderWidth: 2.5,
@@ -1148,7 +1513,7 @@
             legend: { display: false },
             title: {
               display: true,
-              text: "Evolución de la media anual",
+              text: `Evolución de la tasa sub-${umbral} por año (${nombreEvento(currentCategory)})`,
               color: "#f5d77f",
               font: { family: "Montserrat", size: 15, weight: "700" }
             }
@@ -1160,7 +1525,9 @@
               grid: { color: "rgba(255,255,255,0.06)" }
             },
             y: {
-              title: { display: true, text: "Media (s)", color: "#d4af37", font: { family: "Montserrat", weight: "600" } },
+              min: 0,
+              max: 100,
+              title: { display: true, text: "Tasa (%)", color: "#d4af37", font: { family: "Montserrat", weight: "600" } },
               ticks: { color: "#e5e7eb", font: { family: "Montserrat" } },
               grid: { color: "rgba(255,255,255,0.06)" }
             }
@@ -1168,47 +1535,350 @@
         }
       });
 
-      yearlyTableBody.innerHTML = años.length
-        ? años.map((año, i) => `
-            <tr>
-              <td>${año}</td>
-              <td>${medias[i].toFixed(2)}</td>
-              <td>${grupos.get(año).length}</td>
+      subxTableBody.innerHTML = filas.length
+        ? filas.map((r, idx) => `
+            <tr class="clickable-row" data-subx-year-idx="${idx}">
+              <td>${r.Año}</td>
+              <td>${r.total_tiempos}</td>
+              <td>${r.tiempos}</td>
+              <td class="gold-rate-cell" style="${getGoldGradientStyle(r.tasa)}">${r.tasa.toFixed(2)}%</td>
             </tr>
           `).join("")
-        : `<tr><td colspan="3" style="color: var(--muted);">Sin solves válidas para esta categoría.</td></tr>`;
+        : `<tr><td colspan="4" style="color: var(--muted);">Sin datos por año para esta categoría.</td></tr>`;
 
-      const añosDesc = [...años].sort((a, b) => b - a);
-      yearFilter.innerHTML = `<option value="">Todos los años</option>` +
-        añosDesc.map((a) => `<option value="${a}">${a}</option>`).join("");
-      yearFilter.value = "";
-
-      renderFullDfTable("");
+      subxTableBody.querySelectorAll("tr.clickable-row").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const fila = subxYearRowsData[Number(tr.dataset.subxYearIdx)];
+          if (!fila) return;
+          const solvesSubx = obtenerSubxSolvesPorAno(fila.Año, umbral);
+          abrirModalConFilas({
+            title: `Resultados sub-${umbral} · Año ${fila.Año}`,
+            subtitle: `${solvesSubx.length} por debajo de ${umbral} (${fila.tasa.toFixed(2)}%)`,
+            rows: solvesSubx,
+            showTrimmed: false,
+            filename: `${currentWcaId}_${currentCategory}_sub${umbral}_${fila.Año}.csv`
+          });
+        });
+      });
     }
 
-    function renderFullDfTable(selectedYear) {
-      const filas = currentDf.filter((r) => {
-        if (!selectedYear) return true;
-        return String(r.Año) === selectedYear;
+    function calcularTasaSubCompeticion(dfOrd, x) {
+      const grupos = new Map();
+      let nextId = 0;
+
+      for (const fila of dfOrd) {
+        const comp = fila.competición;
+        if (!grupos.has(comp)) {
+          grupos.set(comp, {
+            id_competicion: nextId++,
+            competición: comp,
+            Año: fila.Año,
+            total_tiempos: 0,
+            tiempos: 0
+          });
+        }
+        const g = grupos.get(comp);
+        g.total_tiempos += 1;
+        const val = fila.tiempos === null ? Infinity : fila.tiempos;
+        if (val < x) g.tiempos += 1;
+      }
+
+      return Array.from(grupos.values()).map((g) => ({
+        ...g,
+        tasa: g.total_tiempos > 0 ? Number(((g.tiempos / g.total_tiempos) * 100).toFixed(2)) : 0
+      }));
+    }
+
+    function obtenerSubxSolvesPorComp(comp, umbral) {
+      return currentDf
+        .filter((r) => r.competición === comp && r.tiempos !== null && r.tiempos < umbral)
+        .map((r) => ({ ...r, estado: `Sub-${umbral}` }));
+    }
+
+    function renderSubxCompView(x) {
+      const umbral = Number(x);
+      if (!Number.isFinite(umbral) || umbral <= 0) return;
+
+      const unidad = esFewestMoves(currentCategory) ? "movimientos" : "segundos";
+      subxCompInputLabel.textContent = `Umbral X (${unidad})`;
+
+      const todas = calcularTasaSubCompeticion(orderedDf, umbral);
+
+      const añoSeleccionado = subxCompYearFilter.value;
+      const añosUnicos = Array.from(
+        new Set(todas.map((r) => r.Año).filter((a) => a !== null))
+      ).sort((a, b) => b - a);
+
+      subxCompYearFilter.innerHTML =
+        `<option value="">Todos los años</option>` +
+        añosUnicos.map((a) => `<option value="${a}">${a}</option>`).join("");
+
+      if (añoSeleccionado && añosUnicos.map(String).includes(añoSeleccionado)) {
+        subxCompYearFilter.value = añoSeleccionado;
+      }
+
+      const filtroAño = subxCompYearFilter.value;
+      const filas = filtroAño
+        ? todas.filter((r) => String(r.Año) === filtroAño)
+        : todas;
+
+      subxCompRowsData = filas;
+      subxCompTimesCol.textContent = `tiempos (< ${umbral})`;
+      subxCompHeaderCol.textContent = `Tasa_sub_${umbral} (%)`;
+
+      const chartFilas = [...filas].reverse();
+      const ctx = document.getElementById("subxCompChart").getContext("2d");
+      if (subxCompChart) subxCompChart.destroy();
+
+      subxCompChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: chartFilas.map((r) => r.competición),
+          datasets: [{
+            label: `Tasa_sub_${umbral} (%)`,
+            data: chartFilas.map((r) => r.tasa),
+            borderColor: "#f5d77f",
+            backgroundColor: "rgba(212, 175, 55, 0.16)",
+            borderWidth: 2.5,
+            pointBackgroundColor: "#d4af37",
+            pointRadius: 3.5,
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            title: {
+              display: true,
+              text: filtroAño
+                ? `Evolución de la tasa sub-${umbral} por competición (${filtroAño})`
+                : `Evolución de la tasa sub-${umbral} por competición`,
+              color: "#f5d77f",
+              font: { family: "Montserrat", size: 15, weight: "700" }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: "Competición", color: "#d4af37", font: { family: "Montserrat", weight: "600" } },
+              ticks: {
+                color: "#e5e7eb",
+                font: { family: "Montserrat", size: 10 },
+                maxRotation: 55,
+                minRotation: 35,
+                autoSkip: !filtroAño
+              },
+              grid: { color: "rgba(255,255,255,0.06)" }
+            },
+            y: {
+              min: 0,
+              max: 100,
+              title: { display: true, text: "Tasa (%)", color: "#d4af37", font: { family: "Montserrat", weight: "600" } },
+              ticks: { color: "#e5e7eb", font: { family: "Montserrat" } },
+              grid: { color: "rgba(255,255,255,0.06)" }
+            }
+          }
+        }
       });
 
-      fullDfBody.innerHTML = filas.length
-        ? filas.map((r) => `
-            <tr>
+      subxCompTableBody.innerHTML = filas.length
+        ? filas.map((r, idx) => `
+            <tr class="clickable-row" data-subx-comp-idx="${idx}">
+              <td>${r.id_competicion}</td>
               <td>${r.competición}</td>
-              <td>${r.tiempos === null ? "DNF / DNS" : r.tiempos.toFixed(2)}</td>
-              <td>${r.ronda}</td>
-              <td>${r.Año ?? "—"}</td>
+              <td>${r.total_tiempos}</td>
+              <td>${r.tiempos}</td>
+              <td class="gold-rate-cell" style="${getGoldGradientStyle(r.tasa)}">${r.tasa.toFixed(2)}%</td>
             </tr>
           `).join("")
-        : `<tr><td colspan="4" style="color: var(--muted);">No hay filas para el año seleccionado.</td></tr>`;
+        : `<tr><td colspan="5" style="color: var(--muted);">Sin datos por competición para el año seleccionado.</td></tr>`;
+
+      subxCompTableBody.querySelectorAll("tr.clickable-row").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const fila = subxCompRowsData[Number(tr.dataset.subxCompIdx)];
+          if (!fila) return;
+          const solvesSubx = obtenerSubxSolvesPorComp(fila.competición, umbral);
+          abrirModalConFilas({
+            title: `Resultados sub-${umbral} · ${fila.competición}`,
+            subtitle: `${solvesSubx.length} por debajo de ${umbral} (${fila.tasa.toFixed(2)}%)`,
+            rows: solvesSubx,
+            showTrimmed: false,
+            filename: `${currentWcaId}_${currentCategory}_sub${umbral}_${fila.competición}.csv`
+          });
+        });
+      });
+    }
+
+    async function renderTopMundial(personData, wcaId, categoria) {
+      worldTopAvgPct.textContent = "Cargando...";
+      worldTopAvgRank.textContent = "—";
+      worldTopAvgTotal.textContent = "—";
+      worldTopSinglePct.textContent = "Cargando...";
+      worldTopSingleRank.textContent = "—";
+      worldTopSingleTotal.textContent = "—";
+
+      try {
+        const urlAvg = `https://raw.githubusercontent.com/robiningelbrecht/wca-rest-api/refs/heads/v1/rank/world/average/${categoria}.json`;
+        const urlSingle = `https://raw.githubusercontent.com/robiningelbrecht/wca-rest-api/refs/heads/v1/rank/world/single/${categoria}.json`;
+
+        const [datosAvg, datosSingle] = await Promise.all([
+          fetch(urlAvg).then((r) => (r.ok ? r.json() : null)),
+          fetch(urlSingle).then((r) => (r.ok ? r.json() : null))
+        ]);
+
+        const totalAvg = datosAvg?.total ?? null;
+        const totalSingle = datosSingle?.total ?? null;
+
+        const averages = personData?.rank?.averages || [];
+        const singles = personData?.rank?.singles || [];
+
+        const avgEntry = averages.find((e) => e.eventId === categoria);
+        const singleEntry = singles.find((e) => e.eventId === categoria);
+
+        const rankAvg = avgEntry?.rank?.world ?? null;
+        const rankSingle = singleEntry?.rank?.world ?? null;
+
+        const fmtPct = (rank, total) => {
+          if (!rank || !total) return "N/A";
+          return `TOP ${((rank / total) * 100).toFixed(3).replace(".", ",")}%`;
+        };
+
+        worldTopAvgPct.textContent = fmtPct(rankAvg, totalAvg);
+        worldTopAvgRank.textContent = rankAvg ? rankAvg.toLocaleString("es-ES") : "N/A";
+        worldTopAvgTotal.textContent = totalAvg ? totalAvg.toLocaleString("es-ES") : "N/A";
+
+        worldTopSinglePct.textContent = fmtPct(rankSingle, totalSingle);
+        worldTopSingleRank.textContent = rankSingle ? rankSingle.toLocaleString("es-ES") : "N/A";
+        worldTopSingleTotal.textContent = totalSingle ? totalSingle.toLocaleString("es-ES") : "N/A";
+      } catch (_) {
+        worldTopAvgPct.textContent = "Error";
+        worldTopSinglePct.textContent = "Error";
+      }
+    }
+
+    function renderYearlyView(df) {
+      const esFm = esFewestMoves(currentCategory);
+      yearlyAvgCol.textContent = esFm ? "Media (mov.)" : "Media (s)";
+
+      const grupos = new Map();
+      for (const fila of df) {
+        if (fila.tiempos === null || fila.Año === null) continue;
+        if (!grupos.has(fila.Año)) grupos.set(fila.Año, []);
+        grupos.get(fila.Año).push(fila.tiempos);
+      }
+
+      const años = Array.from(grupos.keys()).sort((a, b) => a - b);
+      yearlyRowsData = años.map((año) => {
+        const vals = grupos.get(año);
+        const media = Number((vals.reduce((acc, v) => acc + v, 0) / vals.length).toFixed(2));
+        return { año, media, count: vals.length };
+      });
+
+      const ctx = document.getElementById("yearlyChart").getContext("2d");
+      if (yearlyChart) yearlyChart.destroy();
+
+      yearlyChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: yearlyRowsData.map((r) => r.año),
+          datasets: [{
+            label: esFm ? "Media (mov.)" : "Media (s)",
+            data: yearlyRowsData.map((r) => r.media),
+            borderColor: "#f5d77f",
+            backgroundColor: "rgba(212, 175, 55, 0.16)",
+            borderWidth: 2.5,
+            pointBackgroundColor: "#d4af37",
+            pointRadius: 4,
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            title: {
+              display: true,
+              text: `Evolución de la media anual (${nombreEvento(currentCategory)})`,
+              color: "#f5d77f",
+              font: { family: "Montserrat", size: 15, weight: "700" }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: "Año", color: "#d4af37", font: { family: "Montserrat", weight: "600" } },
+              ticks: { color: "#e5e7eb", font: { family: "Montserrat" } },
+              grid: { color: "rgba(255,255,255,0.06)" }
+            },
+            y: {
+              title: {
+                display: true,
+                text: esFm ? "Media (mov.)" : "Media (s)",
+                color: "#d4af37",
+                font: { family: "Montserrat", weight: "600" }
+              },
+              ticks: { color: "#e5e7eb", font: { family: "Montserrat" } },
+              grid: { color: "rgba(255,255,255,0.06)" }
+            }
+          }
+        }
+      });
+
+      yearlyTableBody.innerHTML = yearlyRowsData.length
+        ? yearlyRowsData.map((r, idx) => `
+            <tr class="clickable-row" data-year-idx="${idx}">
+              <td>${r.año}</td>
+              <td>${r.media.toFixed(2)}</td>
+              <td>${r.count}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="3" style="color: var(--muted);">Sin resultados válidos para esta categoría.</td></tr>`;
+
+      yearlyTableBody.querySelectorAll("tr.clickable-row").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const r = yearlyRowsData[Number(tr.dataset.yearIdx)];
+          if (!r) return;
+          const solvesAño = currentDf
+            .filter((row) => row.Año === r.año)
+            .map((row) => ({ ...row, estado: row.tiempos === null ? "DNF / DNS" : "Válida" }));
+
+          const sufijo = esFm ? "mov." : "s";
+          abrirModalConFilas({
+            title: `Media anual ${r.año}: ${r.media.toFixed(2)} ${sufijo}`,
+            subtitle: `${solvesAño.length} resultados en ${r.año} (${r.count} válidos)`,
+            rows: solvesAño,
+            showTrimmed: false,
+            filename: `${currentWcaId}_${currentCategory}_media_${r.año}.csv`
+          });
+        });
+      });
+    }
+
+    function actualizarBadges(nombrePersona, wcaId, categoria) {
+      const badgeText = `${nombrePersona} (${wcaId}) · ${nombreEvento(categoria)}`;
+      badgeEvolucion.textContent = badgeText;
+      badgeSesion.textContent = badgeText;
+      badgeSubx.textContent = badgeText;
+      badgeSubxComp.textContent = badgeText;
+      badgeTopMundial.textContent = badgeText;
     }
 
     function actualizarCategoria(categoria) {
+      currentCategory = categoria;
       currentDf = convertirDataframe(personResults, categoria);
       orderedDf = ordenarDf(currentDf);
+      subxCompYearFilter.value = "";
+      if (currentPersonData) {
+        actualizarBadges(currentPersonData.name || currentWcaId, currentWcaId, categoria);
+      }
       renderYearlyView(currentDf);
       renderSesionOficial(orderedDf);
+      renderSubxView(subxInput.value);
+      renderSubxCompView(subxCompInput.value);
+      renderTopMundial(currentPersonData, currentWcaId, categoria);
       dataLoaded = true;
     }
 
@@ -1245,21 +1915,24 @@
         if (!res.ok) throw new Error("Introduce un WCA ID válido.");
 
         const datos = await res.json();
+        currentPersonData = datos;
+        currentWcaId = wcaId;
         personResults = datos.results || {};
         const categorias = categoriasDisponibles(personResults);
         if (!categorias.length) throw new Error("Este competidor no tiene categorías registradas.");
 
-        eventSelect.innerHTML = categorias.map((cat) => `<option value="${cat}">${cat}</option>`).join("");
+        eventSelect.innerHTML = categorias
+          .map((cat) => `<option value="${cat}">${nombreEvento(cat)}</option>`)
+          .join("");
         const inicial = categorias.includes("333") ? "333" : categorias[0];
         eventSelect.value = inicial;
 
         eventWrap.style.display = "block";
         controlsGrid.classList.add("has-event");
 
-        const badgeText = `${datos.name || nombre} (${wcaId})`;
-        badgeEvolucion.textContent = badgeText;
-        badgeSesion.textContent = badgeText;
-        statusText.textContent = `Datos cargados para ${datos.name || nombre}. Elige un apartado.`;
+        const nombreMostrado = datos.name || nombre;
+        actualizarBadges(nombreMostrado, wcaId, inicial);
+        statusText.textContent = `Datos cargados para ${nombreMostrado}. Elige un apartado.`;
 
         actualizarCategoria(inicial);
         showHub();
@@ -1267,6 +1940,45 @@
         statusText.textContent = `Error: ${err.message}`;
       }
     }
+
+    subxBtn.addEventListener("click", () => renderSubxView(subxInput.value));
+    subxInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") renderSubxView(subxInput.value);
+    });
+
+    subxCsvAllBtn.addEventListener("click", () => {
+      const umbral = Number(subxInput.value);
+      if (!Number.isFinite(umbral) || umbral <= 0) return;
+      const todosSubx = currentDf
+        .filter((r) => r.tiempos !== null && r.tiempos < umbral)
+        .map((r) => ({ ...r, estado: `Sub-${umbral}` }));
+      descargarCsv(`${currentWcaId}_${currentCategory}_todos_sub${umbral}_anos.csv`, todosSubx);
+    });
+
+    subxCompBtn.addEventListener("click", () => renderSubxCompView(subxCompInput.value));
+    subxCompInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") renderSubxCompView(subxCompInput.value);
+    });
+    subxCompYearFilter.addEventListener("change", () => renderSubxCompView(subxCompInput.value));
+
+    subxCompCsvAllBtn.addEventListener("click", () => {
+      const umbral = Number(subxCompInput.value);
+      if (!Number.isFinite(umbral) || umbral <= 0) return;
+      const filtroAño = subxCompYearFilter.value;
+      const todosSubx = currentDf
+        .filter((r) => {
+          if (r.tiempos === null || r.tiempos >= umbral) return false;
+          if (filtroAño && String(r.Año) !== filtroAño) return false;
+          return true;
+        })
+        .map((r) => ({ ...r, estado: `Sub-${umbral}` }));
+      const sufijo = filtroAño ? `_${filtroAño}` : "";
+      descargarCsv(`${currentWcaId}_${currentCategory}_todos_sub${umbral}_comp${sufijo}.csv`, todosSubx);
+    });
+
+    downloadModalCsvBtn.addEventListener("click", () => {
+      descargarCsv(modalExportData.filename, modalExportData.rows);
+    });
 
     closeModalBtn.addEventListener("click", () => averageModal.classList.remove("open"));
     averageModal.addEventListener("click", (e) => {
@@ -1278,14 +1990,6 @@
       if (e.key === "Enter") cargarCompetidor();
     });
     eventSelect.addEventListener("change", () => actualizarCategoria(eventSelect.value));
-
-    accordionToggle.addEventListener("click", () => {
-      const open = accordion.classList.toggle("open");
-      accordionToggle.setAttribute("aria-expanded", String(open));
-      accordionArrow.textContent = open ? "▴" : "▾";
-    });
-
-    yearFilter.addEventListener("change", () => renderFullDfTable(yearFilter.value));
   </script>
 </body>
 </html>
